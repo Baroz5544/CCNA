@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>CCNA Quiz Website</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #e9eef2;
+        --ink: #14202b;
+        --ink-2: #4a5a68;
+        --line: #d3dce3;
+        --accent: #0e7a5f;
+        --accent-ink: #ffffff;
+        --accent-soft: #dff2ea;
+        --amber: #b45309;
+        --amber-soft: #fdf0dc;
+        --red: #b3261e;
+        --red-soft: #fbe7e5;
+        --blue: #175cd3;
+        --blue-soft: #e3ecfd;
+        --code-bg: #0f1c26;
+        --code-ink: #c9e7d8;
+        --shadow: 0 1px 2px rgba(16, 32, 43, .06), 0 8px 24px rgba(16, 32, 43, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c141b;
+          --surface: #14222e;
+          --surface-2: #1b2d3c;
+          --ink: #e8f0f5;
+          --ink-2: #9db2c1;
+          --line: #2a3f50;
+          --accent: #2fbf9a;
+          --accent-ink: #06231b;
+          --accent-soft: #12382d;
+          --amber: #f2b04e;
+          --amber-soft: #3d2c10;
+          --red: #ff8a80;
+          --red-soft: #3d1a17;
+          --blue: #7aa8ff;
+          --blue-soft: #16283f;
+          --code-bg: #081018;
+          --code-ink: #a9dfc6;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 64px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+
+      /* ---------- Top strip ---------- */
+      .topstrip {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+        padding: 14px 0 6px;
+      }
+      .crumb { font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+      .crumb b { color: var(--accent); }
+      .navtabs { display: flex; gap: 8px; flex-wrap: wrap; }
+      .navtabs button {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: .9rem;
+      }
+      .navtabs button[aria-current="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      h1 { font-size: clamp(1.55rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 14px 0 8px; font-weight: 700; letter-spacing: -.01em; }
+      .lede { color: var(--ink-2); max-width: 62ch; margin: 0 0 20px; font-size: 1.02rem; }
+      h2 { font-size: 1.25rem; margin: 34px 0 6px; font-weight: 700; }
+      h2 + p.sub { color: var(--ink-2); margin: 0 0 14px; font-size: .95rem; }
+
+      /* ---------- Stat cards ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 4px; }
+      .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+      .stat .num { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-family: "IBM Plex Mono", monospace; }
+      .stat .lbl { color: var(--ink-2); font-size: .83rem; margin-top: 4px; }
+
+      /* ---------- Mode cards ---------- */
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+        text-align: left; width: 100%; color: var(--ink);
+      }
+      button.card { transition: border-color .15s ease, transform .15s ease; }
+      button.card:hover { border-color: var(--accent); }
+      .card h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+      .card p { margin: 0; color: var(--ink-2); font-size: .92rem; flex: 1; }
+      .tagrow { display: flex; gap: 6px; flex-wrap: wrap; }
+      .tag { font-size: .72rem; font-weight: 600; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); text-transform: uppercase; }
+      .tag.green { background: var(--accent-soft); color: var(--accent); }
+      .tag.amber { background: var(--amber-soft); color: var(--amber); }
+      .tag.red { background: var(--red-soft); color: var(--red); }
+      .tag.blue { background: var(--blue-soft); color: var(--blue); }
+      .card .go { font-weight: 700; color: var(--accent); font-size: .95rem; margin-top: 4px; }
+
+      /* ---------- Topic list ---------- */
+      .topics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .topic-btn {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 16px; font-weight: 600; color: var(--ink); text-align: left; box-shadow: var(--shadow);
+      }
+      .topic-btn:hover { border-color: var(--accent); }
+      .topic-btn .cnt { font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--ink-2); font-weight: 500; white-space: nowrap; }
+      .topic-btn .acc { font-size: .8rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+      /* ---------- Quiz ---------- */
+      .quizbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 0 16px; }
+      .quizbar .mode-name { font-weight: 700; font-size: 1.05rem; }
+      .pill { font-family: "IBM Plex Mono", monospace; font-size: .85rem; background: var(--surface-2); border: 1px solid var(--line); padding: 5px 12px; border-radius: 999px; }
+      .pill.warn { background: var(--red-soft); color: var(--red); border-color: var(--red); font-weight: 700; }
+      .progress { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+      .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .3s ease; }
+      .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); margin-top: 16px; }
+      .qmeta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+      .qtext { font-size: 1.13rem; font-weight: 600; line-height: 1.45; margin: 0 0 6px; }
+      .qtext code, .exp code, .rev-q code { font-family: "IBM Plex Mono", monospace; font-size: .92em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+      pre.cmd {
+        background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 14px 16px;
+        font-family: "IBM Plex Mono", monospace; font-size: .86rem; line-height: 1.55; overflow-x: auto;
+        margin: 12px 0; white-space: pre;
+      }
+      .opts { display: grid; gap: 10px; margin-top: 16px; }
+      .opt {
+        display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 14px 16px; font-size: 1rem; color: var(--ink); line-height: 1.45;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--accent); }
+      .opt .letter {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2);
+        display: grid; place-items: center; font-weight: 700; font-size: .85rem; font-family: "IBM Plex Mono", monospace;
+      }
+      .opt.sel { border-color: var(--blue); background: var(--blue-soft); }
+      .opt.sel .letter { background: var(--blue); color: #fff; }
+      .opt.right { border-color: var(--accent); background: var(--accent-soft); }
+      .opt.right .letter { background: var(--accent); color: var(--accent-ink); }
+      .opt.wrong { border-color: var(--red); background: var(--red-soft); }
+      .opt.wrong .letter { background: var(--red); color: #fff; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .exp {
+        margin-top: 16px; border-radius: 12px; padding: 14px 16px; font-size: .96rem; line-height: 1.55;
+        background: var(--accent-soft); border: 1px solid var(--accent);
+      }
+      .exp.bad { background: var(--red-soft); border-color: var(--red); }
+      .exp b.lbl { display: block; margin-bottom: 4px; }
+      .qnav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+      .btn {
+        border-radius: 12px; padding: 11px 22px; font-weight: 700; font-size: .98rem;
+        border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg);
+      }
+      .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+      .spacer { flex: 1; }
+      .flagbtn { background: none; border: none; color: var(--ink-2); font-weight: 600; padding: 8px 10px; }
+      .flagbtn.on { color: var(--amber); }
+
+      /* question palette */
+      .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+      .palette button {
+        width: 40px; height: 40px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--ink); padding: 0;
+      }
+      .palette button.answered { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+      .palette button.current { outline: 2px solid var(--ink); outline-offset: 1px; }
+      .palette button.flagged { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+
+      /* ---------- Results ---------- */
+      .scorehead { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+      .ring { position: relative; width: 128px; height: 128px; flex: 0 0 auto; }
+      .ring svg { transform: rotate(-90deg); }
+      .ring .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+      .verdict { font-size: 1.3rem; font-weight: 700; margin: 0 0 4px; }
+      .verdict + p { color: var(--ink-2); margin: 0; max-width: 52ch; }
+      .breakdown { display: grid; gap: 10px; margin-top: 6px; }
+      .brow { display: grid; grid-template-columns: 170px 1fr 74px; gap: 12px; align-items: center; font-size: .92rem; }
+      .brow .bar { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+      .brow .bar > div { height: 100%; background: var(--accent); }
+      .brow .bar > div.mid { background: var(--amber); }
+      .brow .bar > div.low { background: var(--red); }
+      .brow .val { font-family: "IBM Plex Mono", monospace; text-align: right; color: var(--ink-2); white-space: nowrap; }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); margin-top: 18px; }
+      .panel h3 { margin: 0 0 6px; font-size: 1.1rem; }
+      .panel p.hint { color: var(--ink-2); margin: 0 0 14px; font-size: .92rem; }
+      .rev { border-top: 1px solid var(--line); padding: 16px 0; }
+      .rev:first-of-type { border-top: none; }
+      .rev-q { font-weight: 600; margin: 0 0 8px; }
+      .rev-line { font-size: .94rem; margin: 3px 0; }
+      .rev-line.ok { color: var(--accent); font-weight: 600; }
+      .rev-line.no { color: var(--red); font-weight: 600; }
+      .rev-exp { color: var(--ink-2); font-size: .92rem; margin-top: 6px; }
+      .empty { color: var(--ink-2); padding: 18px 0 6px; }
+      .chartwrap { width: 100%; }
+      .chartwrap svg { width: 100%; height: auto; display: block; }
+      .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--ink-2); margin-top: 8px; }
+      .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--accent); vertical-align: -1px; }
+      .legend span.pass::before { background: var(--amber); }
+      footer { margin-top: 44px; color: var(--ink-2); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 760px) {
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .grid { grid-template-columns: 1fr; }
+        .topics { grid-template-columns: 1fr; }
+        .brow { grid-template-columns: 104px 1fr 76px; }
+        .qcard { padding: 18px; }
+        .scorehead { padding: 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ================= DASHBOARD ================= -->
+      <section id="view-home">
+        <div class="topstrip">
+          <div class="crumb">Cisco <b>CCNA 200-301</b> &middot; Exam + Interview Prep</div>
+          <nav class="navtabs" aria-label="Views">
+            <button type="button" data-nav="home" aria-current="true">Dashboard</button>
+            <button type="button" data-nav="perf">My Performance</button>
+          </nav>
+        </div>
+
+        <h1>CCNA MCQ practice — basic to interview level</h1>
+        <p class="lede">240+ hand-checked MCQs covering every CCNA 200-301 topic from your course — subnetting, VLANs, STP, OSPF, ACLs, NAT, IPv6, wireless, security and automation — plus generated practical drills: subnetting (900+ unique problems), OSPF cost, port numbers and AD values. Together that's a pool of well over 1,000 unique questions, and every curated question carries a verified answer and an explanation, so each attempt teaches you something.</p>
+
+        <div class="stats">
+          <div class="stat"><div class="num" id="st-bank">160+</div><div class="lbl">Curated MCQs across all topics</div></div>
+          <div class="stat"><div class="num" id="st-attempts">0</div><div class="lbl">Tests taken this session</div></div>
+          <div class="stat"><div class="num" id="st-avg">—</div><div class="lbl">Average score</div></div>
+          <div class="stat"><div class="num" id="st-best">—</div><div class="lbl">Best score</div></div>
+        </div>
+
+        <h2>Mock exams — 50 questions each</h2>
+        <p class="sub">Exam conditions: 50 questions, 60 minutes, no explanations until you finish, question palette to jump and flag. Pass mark 80% — close to the real CCNA standard. Pick a level paper, or the mixed paper for the full exam simulation.</p>
+        <div class="grid">
+          <button type="button" class="card" data-start="exam">
+            <div class="tagrow"><span class="tag red">Timed</span><span class="tag">50 Questions</span><span class="tag">60 Min</span></div>
+            <h3>Full Mock Exam</h3>
+            <p>A fresh 50-question paper drawn from all topics and all three levels of the bank — a different paper every time you start one.</p>
+            <span class="go">Start exam &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="exam-1">
+            <div class="tagrow"><span class="tag green">Basic Exam</span><span class="tag">50 Questions</span><span class="tag">60 Min</span></div>
+            <h3>Exam 1 — Basic</h3>
+            <p>50 foundation questions only: OSI, addressing, ports, basic switching and routing commands. The paper to pass before you attempt the harder ones.</p>
+            <span class="go">Start basic exam &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="exam-2">
+            <div class="tagrow"><span class="tag blue">Medium Exam</span><span class="tag">50 Questions</span><span class="tag">60 Min</span></div>
+            <h3>Exam 2 — Medium</h3>
+            <p>50 core exam-level questions: VLANs and trunks, OSPF behaviour, NAT, ACLs, IPv6 and wireless — the heart of the real 200-301 paper.</p>
+            <span class="go">Start medium exam &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="exam-3">
+            <div class="tagrow"><span class="tag red">Hard Exam</span><span class="tag">50 Questions</span><span class="tag">60 Min</span></div>
+            <h3>Exam 3 — Hard</h3>
+            <p>50 expert questions: troubleshooting scenarios, tie-breaks, cost math and the details that separate a pass from a top score — and candidates in interviews.</p>
+            <span class="go">Start hard exam &rarr;</span>
+          </button>
+        </div>
+
+        <h2>Interview &amp; practical drills</h2>
+        <p class="sub">Scenario questions and hands-on calculation practice — the material that decides technical interviews.</p>
+        <div class="grid">
+          <button type="button" class="card" data-start="interview">
+            <div class="tagrow"><span class="tag amber">Interview</span><span class="tag">Scenario Based</span></div>
+            <h3>Interview Round — 25 Questions</h3>
+            <p>The troubleshooting and “what would you check first?” questions network engineers actually face in interviews: STP loops, OSPF neighbours stuck, ACL mistakes, DHCP failures.</p>
+            <span class="go">Start interview round &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="subnet">
+            <div class="tagrow"><span class="tag green">Practical</span><span class="tag">Unlimited</span></div>
+            <h3>Subnetting Drill</h3>
+            <p>20 freshly generated subnetting problems every time — network address, broadcast, usable hosts, wildcard masks, VLSM. The numbers change on every attempt, so you learn the method, not the answers.</p>
+            <span class="go">Start drill &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="facts">
+            <div class="tagrow"><span class="tag green">Practical</span><span class="tag">Rapid Fire</span></div>
+            <h3>Numbers Drill — Ports, AD &amp; OSPF Cost</h3>
+            <p>20 generated questions on the numbers engineers must know cold: well-known port numbers, administrative distances, and OSPF cost calculations for different link speeds and reference bandwidths.</p>
+            <span class="go">Start numbers drill &rarr;</span>
+          </button>
+        </div>
+
+        <h2>Practice by level</h2>
+        <p class="sub">20 questions per round, instant feedback with explanations after every answer.</p>
+        <div class="grid">
+          <button type="button" class="card" data-start="level-1">
+            <div class="tagrow"><span class="tag green">Basic</span><span class="tag">20 Questions</span></div>
+            <h3>Basic — Foundations</h3>
+            <p>OSI model, cables, IP addressing basics, common ports, device roles and the everyday <span class="mono">show</span> commands. Start here if the topic is new.</p>
+            <span class="go">Start basic round &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="level-2">
+            <div class="tagrow"><span class="tag blue">Medium</span><span class="tag">20 Questions</span></div>
+            <h3>Medium — Exam Core</h3>
+            <p>Real exam territory: trunking, inter-VLAN routing, OSPF behaviour, NAT types, ACL placement, DHCP relay, IPv6 address types and wireless architecture.</p>
+            <span class="go">Start medium round &rarr;</span>
+          </button>
+          <button type="button" class="card" data-start="level-3">
+            <div class="tagrow"><span class="tag red">Hard</span><span class="tag">20 Questions</span></div>
+            <h3>Hard — Expert / Interview</h3>
+            <p>Multi-step scenarios, command output analysis and the tricky details interviewers probe: AD tie-breaks, STP cost math, wildcard masks, EUI-64, QoS markings.</p>
+            <span class="go">Start hard round &rarr;</span>
+          </button>
+        </div>
+
+        <h2>Practice by topic</h2>
+        <p class="sub">Weak area? Drill one topic at a time — up to 15 questions per round, all levels mixed.</p>
+        <div class="topics" id="topic-list"></div>
+
+        <footer>Question bank aligned to the Cisco CCNA 200-301 exam topics. Subnetting drills are generated on the spot, so the total pool of unique questions passes 1,000. Scores and graphs are kept for this session only — reload the page and the slate is clean.</footer>
+      </section>
+
+      <!-- ================= PERFORMANCE ================= -->
+      <section id="view-perf" hidden>
+        <div class="topstrip">
+          <div class="crumb">Cisco <b>CCNA 200-301</b> &middot; Exam + Interview Prep</div>
+          <nav class="navtabs" aria-label="Views">
+            <button type="button" data-nav="home">Dashboard</button>
+            <button type="button" data-nav="perf" aria-current="true">My Performance</button>
+          </nav>
+        </div>
+        <h1>Your performance</h1>
+        <p class="lede">Every test you finish in this session is plotted here, with your accuracy per topic so you can see exactly where marks are being lost.</p>
+        <div class="panel">
+          <h3>Score trend</h3>
+          <p class="hint">Percentage scored on each finished test, in order. The dashed line marks the 80% pass target.</p>
+          <div class="chartwrap" id="trend-chart"></div>
+          <div class="legend"><span>Score %</span><span class="pass">80% pass target</span></div>
+        </div>
+        <div class="panel">
+          <h3>Accuracy by topic</h3>
+          <p class="hint">Across every question you have answered in this session, practice and exams combined.</p>
+          <div class="breakdown" id="perf-topics"></div>
+          <p class="empty" id="perf-empty">No questions answered yet — finish a practice round or a mock exam and your topic accuracy will appear here.</p>
+        </div>
+        <div class="panel">
+          <h3>Test history</h3>
+          <p class="hint">Most recent first.</p>
+          <div id="history-list"></div>
+          <p class="empty" id="history-empty">No finished tests yet.</p>
+        </div>
+      </section>
+
+      <!-- ================= QUIZ ================= -->
+      <section id="view-quiz" hidden>
+        <div class="quizbar">
+          <span class="mode-name" id="qz-mode">Practice</span>
+          <span class="pill" id="qz-count">Q 1 / 20</span>
+          <span class="pill" id="qz-score">Score 0</span>
+          <span class="pill" id="qz-timer" hidden>60:00</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost" id="qz-quit">Quit test</button>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="qz-progress"></div></div>
+        <div class="qcard">
+          <div class="qmeta" id="qz-meta"></div>
+          <p class="qtext" id="qz-text"></p>
+          <div id="qz-cmd"></div>
+          <div class="opts" id="qz-opts" role="group" aria-label="Answer options"></div>
+          <div class="exp" id="qz-exp" hidden></div>
+          <div class="qnav">
+            <button type="button" class="btn ghost" id="qz-prev">Previous</button>
+            <button type="button" class="flagbtn" id="qz-flag" aria-pressed="false">Flag for review</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn accent" id="qz-next">Next</button>
+            <button type="button" class="btn danger" id="qz-finish" hidden>Finish test</button>
+          </div>
+          <div class="palette" id="qz-palette" hidden></div>
+        </div>
+      </section>
+
+      <!-- ================= RESULTS ================= -->
+      <section id="view-result" hidden>
+        <div class="topstrip">
+          <div class="crumb">Cisco <b>CCNA 200-301</b> &middot; Results</div>
+          <nav class="navtabs" aria-label="Views">
+            <button type="button" data-nav="home">Dashboard</button>
+            <button type="button" data-nav="perf">My Performance</button>
+          </nav>
+        </div>
+        <div class="scorehead">
+          <div class="ring" aria-hidden="true">
+            <svg width="128" height="128" viewBox="0 0 128 128">
+              <circle cx="64" cy="64" r="54" fill="none" stroke="var(--surface-2)" stroke-width="12"></circle>
+              <circle id="ring-arc" cx="64" cy="64" r="54" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle>
+            </svg>
+            <div class="pct" id="res-pct">0%</div>
+          </div>
+          <div>
+            <p class="verdict" id="res-verdict">—</p>
+            <p id="res-detail">—</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Score by topic</h3>
+          <p class="hint">Where this test's marks came from — drill the red topics next.</p>
+          <div class="breakdown" id="res-topics"></div>
+        </div>
+        <div class="panel">
+          <h3>Review every question</h3>
+          <p class="hint">Your answer, the correct answer and why — the fastest way to fix a weak topic.</p>
+          <div id="res-review"></div>
+        </div>
+        <div class="qnav">
+          <button type="button" class="btn accent" id="res-again">Take another test</button>
+          <button type="button" class="btn ghost" id="res-perf">See performance graph</button>
+        </div>
+      </section>
+    </div>
+
+<script>
+"use strict";
+/* =====================================================================
+   QUESTION BANK — aligned to CCNA 200-301.
+   Fields: t = topic key, l = level (1 basic, 2 medium, 3 hard),
+   q = question, c = optional CLI/output block, o = 4 options,
+   a = index of correct option, e = explanation, s = 1 if interview-style
+   scenario question.
+   ===================================================================== */
+const TOPICS = {
+  fund:   "Network Fundamentals",
+  switch: "Switching, VLANs & STP",
+  route:  "Routing & OSPF",
+  subnet: "IPv4 Subnetting",
+  ipv6:   "IPv6",
+  sec:    "Security & ACLs",
+  svc:    "IP Services (NAT, DHCP, QoS)",
+  wifi:   "Wireless",
+  auto:   "Automation & SDN"
+};
+const QUESTIONS = [
+/* ---------------- NETWORK FUNDAMENTALS ---------------- */
+{t:"fund",l:1,q:"At which layer of the OSI model does a Layer 2 switch make its forwarding decisions?",o:["Layer 1 — Physical","Layer 2 — Data Link","Layer 3 — Network","Layer 4 — Transport"],a:1,e:"A Layer 2 switch forwards frames using destination MAC addresses, which live at Layer 2 (Data Link). Routers forward packets at Layer 3 using IP addresses."},
+{t:"fund",l:1,q:"Which protocol provides reliable, connection-oriented delivery with acknowledgements and retransmission?",o:["UDP","IP","TCP","ICMP"],a:2,e:"TCP is connection-oriented and reliable: it uses a three-way handshake, sequence numbers, acknowledgements and retransmissions. UDP is connectionless and best-effort."},
+{t:"fund",l:1,q:"What is the correct order of data encapsulation as data moves down the OSI model?",o:["Data → Packet → Segment → Frame → Bits","Data → Segment → Packet → Frame → Bits","Data → Frame → Packet → Segment → Bits","Bits → Frame → Packet → Segment → Data"],a:1,e:"Application data becomes a segment at Transport (L4), a packet at Network (L3), a frame at Data Link (L2) and bits at Physical (L1)."},
+{t:"fund",l:1,q:"Which well-known port does SSH use?",o:["23","22","443","3389"],a:1,e:"SSH uses TCP port 22. Telnet uses 23 (and sends everything in clear text), HTTPS uses 443, and RDP uses 3389."},
+{t:"fund",l:1,q:"A host with IP address 169.254.10.5 most likely received it from which mechanism?",o:["A DHCP server","Static configuration","APIPA (link-local addressing)","A NAT pool"],a:2,e:"169.254.0.0/16 is APIPA. When a Windows host cannot reach a DHCP server it self-assigns an APIPA address so it can still talk to other hosts on the same link."},
+{t:"fund",l:1,q:"Which address range is a private (RFC 1918) Class B range?",o:["172.15.0.0 – 172.16.255.255","172.16.0.0 – 172.31.255.255","172.32.0.0 – 172.47.255.255","192.168.0.0 – 192.168.255.255"],a:1,e:"The private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16–172.31) and 192.168.0.0/16. Only the second option sits fully inside 172.16.0.0/12."},
+{t:"fund",l:1,q:"What does a switch do when it receives a frame whose destination MAC address is not in its MAC address table?",o:["Drops the frame","Sends an ARP request","Floods the frame out all ports except the one it arrived on","Forwards it to the default gateway"],a:2,e:"Unknown unicast frames are flooded out every port in the VLAN except the incoming port, while the switch learns the source MAC. Routers are never involved in this Layer 2 decision."},
+{t:"fund",l:1,q:"Which cable type is traditionally used to connect a PC to a switch?",o:["Crossover","Straight-through","Rollover","Coaxial"],a:1,e:"Unlike devices (PC to switch) use a straight-through cable; like devices historically needed crossover. Rollover is the console cable. Modern Auto-MDIX removes most of this worry."},
+{t:"fund",l:1,q:"How many bits are in an IPv4 address, and how many in a MAC address?",o:["32 bits and 32 bits","32 bits and 48 bits","48 bits and 32 bits","128 bits and 48 bits"],a:1,e:"IPv4 addresses are 32 bits (4 octets). MAC addresses are 48 bits (6 octets) — the first 24 bits are the vendor OUI, the last 24 are the unique device part."},
+{t:"fund",l:1,q:"Which protocol is used by ping and traceroute to report errors and test reachability?",o:["SNMP","ICMP","ARP","DHCP"],a:1,e:"ICMP carries echo request/reply (ping) and time-exceeded messages (used by traceroute). ARP resolves IPv4 to MAC; SNMP manages devices."},
+{t:"fund",l:2,q:"Two PCs are connected to the same switch. PC-A sends a frame to PC-B for the first time. Which statement is correct?",o:["The switch drops the frame until ARP completes","The switch floods the frame and learns PC-A's MAC from the source address","The switch queries the router for PC-B's MAC","The switch broadcasts an ARP request itself"],a:1,e:"Switches learn from source MAC addresses on every received frame, and flood unknown destinations. ARP is done by hosts, not switches — the switch simply forwards the ARP broadcast like any broadcast."},
+{t:"fund",l:2,q:"Which transport-layer behaviour is UDP the right choice for?",o:["File transfer that must arrive complete","Live voice where a late packet is useless and low delay matters","Email delivery between servers","Loading a web page over HTTPS"],a:1,e:"VoIP prefers UDP: low overhead and no retransmission delay. A late voice packet is worthless, so losing it beats pausing the call. File transfer, email and HTTPS all use TCP."},
+{t:"fund",l:2,q:"A user cannot reach any website by name, but typing an IP address works. Which service should you check first?",o:["DHCP","DNS","NAT","NTP"],a:1,e:"Name resolution failing while IP connectivity works points straight at DNS (UDP/TCP port 53). DHCP, NAT and NTP faults would break more than just name lookups."},
+{t:"fund",l:2,q:"What is the purpose of the FCS field in an Ethernet frame trailer?",o:["It carries the destination MAC address","It provides error detection using a CRC value","It identifies the upper-layer protocol","It sets the frame priority"],a:1,e:"The Frame Check Sequence holds a CRC computed over the frame. The receiver recalculates it; a mismatch means the frame is corrupt and it is dropped."},
+{t:"fund",l:2,q:"Which statement about half-duplex Ethernet is true?",o:["It uses separate channels for sending and receiving","It relies on CSMA/CD and a device cannot send and receive at the same time","It is the normal mode between two modern switches","It doubles the available bandwidth"],a:1,e:"Half duplex means one direction at a time, so CSMA/CD is needed to handle collisions. Full duplex (normal today) disables CSMA/CD and allows simultaneous send/receive."},
+{t:"fund",l:2,q:"A network uses 802.3af PoE. What is the maximum power the switch port can supply to a powered device?",o:["7.7 W","15.4 W","30 W","60 W"],a:1,e:"802.3af (PoE) supplies up to 15.4 W per port. 802.3at (PoE+) raises this to 30 W, and 802.3bt goes higher still (up to 60/90 W)."},
+{t:"fund",l:2,q:"Which address is the IPv4 loopback range?",o:["127.0.0.0/8","169.254.0.0/16","192.0.2.0/24","224.0.0.0/4"],a:0,e:"127.0.0.0/8 is loopback (127.0.0.1 is the usual address). 169.254/16 is APIPA, 192.0.2.0/24 is documentation TEST-NET-1, and 224.0.0.0/4 is multicast."},
+{t:"fund",l:2,q:"In the TCP three-way handshake, what is the correct sequence?",o:["ACK, SYN, SYN-ACK","SYN, ACK, SYN-ACK","SYN, SYN-ACK, ACK","SYN-ACK, SYN, ACK"],a:2,e:"The client sends SYN, the server replies SYN-ACK, and the client completes with ACK. Only then is data transferred."},
+{t:"fund",l:3,q:"An engineer captures traffic and sees many frames with CRC errors and late collisions on one switch port connected to a server. What is the most likely cause?",o:["The cable exceeds 100 m","A duplex mismatch between the switch port and the server NIC","STP is blocking the port","The VLAN is not allowed on the trunk"],a:1,s:1,e:"Late collisions plus FCS/CRC errors are the classic signature of a duplex mismatch — one side full duplex, the other half. Cable length issues usually cause attenuation problems, and STP/VLAN issues would not corrupt frames."},
+{t:"fund",l:3,q:"Which statement correctly describes the difference between a collision domain and a broadcast domain?",o:["They are the same thing on a switch","Every switch port is its own collision domain, but a broadcast domain spans all ports in a VLAN until a Layer 3 boundary","Routers separate collision domains; switches separate broadcast domains","Hubs separate both collision and broadcast domains"],a:1,e:"Each switch port is a separate collision domain. A broadcast domain covers all devices that receive a broadcast — one VLAN — and is only broken by a Layer 3 device (router or SVI)."},
+{t:"fund",l:3,q:"A host needs to send a packet to a server on a remote network. To which MAC address does it address the frame?",o:["The server's MAC address","The broadcast MAC address","The MAC address of its default gateway","The MAC address of the DNS server"],a:2,e:"Frames are addressed hop by hop. For a remote destination the host ARPs for (and sends to) its default gateway's MAC; the IP destination stays the server's IP end to end."},
+{t:"fund",l:1,q:"Which device operates at Layer 1 and repeats signals out of all ports?",o:["Switch","Hub","Router","Firewall"],a:1,e:"A hub is a Layer 1 repeater: it has no intelligence, so every bit is repeated out all ports, and all attached devices share one collision domain."},
+{t:"fund",l:1,q:"Which port and protocol does DNS normally use for queries?",o:["TCP 53","UDP 53","UDP 67","TCP 80"],a:1,e:"DNS queries normally use UDP port 53 (TCP 53 is used for zone transfers and oversized responses). UDP 67 is DHCP server; TCP 80 is HTTP."},
+{t:"fund",l:2,q:"What is the maximum standard length of a single UTP Ethernet cable run?",o:["55 m","100 m","185 m","500 m"],a:1,e:"The Ethernet standard limits a copper UTP segment to 100 m (90 m horizontal run + patch cords). Beyond that, attenuation and timing problems appear."},
+/* ---------------- SWITCHING, VLANs & STP ---------------- */
+{t:"switch",l:1,q:"What is the default native VLAN on a Cisco switch trunk?",o:["VLAN 0","VLAN 1","VLAN 99","VLAN 1001"],a:1,e:"VLAN 1 is both the default VLAN and the default native VLAN on Cisco trunks. Native VLAN traffic crosses the trunk untagged — best practice is to move it to an unused VLAN."},
+{t:"switch",l:1,q:"Which IEEE standard defines VLAN tagging on trunk links?",o:["802.3","802.1Q","802.11","802.1X"],a:1,e:"802.1Q inserts a 4-byte tag into the Ethernet frame to identify the VLAN. Cisco's old ISL is proprietary and deprecated; 802.11 is wireless and 802.1X is port authentication."},
+{t:"switch",l:1,q:"Which command shows the VLANs configured on a switch and the ports assigned to them?",o:["show ip interface brief","show vlan brief","show running-config","show mac address-table"],a:1,c:"SW1# show vlan brief",e:"show vlan brief lists VLAN IDs, names, status and member ports. show mac address-table shows learned MAC addresses instead."},
+{t:"switch",l:1,q:"By default, how long does a switch keep an idle entry in its MAC address table?",o:["30 seconds","120 seconds","300 seconds","3600 seconds"],a:2,e:"The default MAC address table aging time on Cisco switches is 300 seconds (5 minutes). Entries are refreshed whenever the device sends a frame."},
+{t:"switch",l:1,q:"What is the default bridge priority of a Cisco switch in STP?",o:["0","4096","32768","65535"],a:2,e:"The default STP priority is 32768. Priorities are set in multiples of 4096 (0–61440) because the lower 12 bits of the Bridge ID are the extended system ID (VLAN ID)."},
+{t:"switch",l:1,q:"Which open-standard protocol discovers neighbouring devices, like CDP but vendor-neutral?",o:["LACP","LLDP","VTP","PAgP"],a:1,e:"LLDP (IEEE 802.1AB) is the vendor-neutral neighbour discovery protocol. CDP does the same job but is Cisco proprietary; LACP/PAgP build EtherChannels and VTP shares VLAN information."},
+{t:"switch",l:2,q:"A trunk link is up, but VLAN 20 users connected to the far switch cannot communicate. Users in VLAN 10 on the same trunk are fine. What should you check first?",o:["Whether STP has blocked the port","Whether VLAN 20 is in the allowed VLAN list on the trunk","Whether the native VLAN matches","Whether PortFast is enabled"],a:1,s:1,e:"If one VLAN works and another doesn't on the same up/up trunk, the physical link and STP are fine. The usual cause is the failing VLAN missing from the trunk's allowed list (switchport trunk allowed vlan) or not created on one switch."},
+{t:"switch",l:2,q:"Which command enables a switch port to transition immediately to forwarding for a connected end device, skipping STP listening and learning?",o:["spanning-tree bpduguard enable","switchport mode access","spanning-tree portfast","spanning-tree cost 4"],a:2,c:"SW1(config-if)# spanning-tree portfast",e:"PortFast moves an access port straight to forwarding — correct for PCs and phones, never for links to other switches. BPDU Guard is its companion feature: it err-disables the port if a BPDU arrives."},
+{t:"switch",l:2,q:"Two switches are connected with two parallel links bundled by EtherChannel using LACP. Which mode combination will successfully form the channel?",o:["active + passive","passive + passive","on + active","desirable + auto"],a:0,e:"LACP forms a channel when at least one side is active: active/active or active/passive both work. Passive/passive never initiates, 'on' forces the channel without negotiation (and won't pair with LACP), and desirable/auto are PAgP modes, not LACP."},
+{t:"switch",l:2,q:"How does a switch decide which device becomes the STP root bridge?",o:["Highest IP address wins","Lowest Bridge ID wins — priority first, then lowest MAC address","The switch with the most ports wins","The first switch powered on wins"],a:1,e:"Root election compares Bridge IDs: lowest priority wins; if tied, the lowest MAC address wins. Default priority is 32768, which is why an old access switch with a low MAC sometimes becomes root by accident."},
+{t:"switch",l:2,q:"What is the STP port cost of a 1 Gbps link using the default (short) path cost method?",o:["1","2","4","19"],a:2,e:"Short path costs: 10 Gbps = 2, 1 Gbps = 4, 100 Mbps = 19, 10 Mbps = 100. These values are memorised exam favourites."},
+{t:"switch",l:2,q:"Which configuration enables inter-VLAN routing on a Layer 3 switch for VLAN 10 with gateway 192.168.10.1/24?",o:["interface vlan 10, then ip address 192.168.10.1 255.255.255.0, with ip routing enabled globally","interface gigabitEthernet0/1, then encapsulation dot1Q 10","vlan 10, then ip default-gateway 192.168.10.1","router ospf 1, then network 192.168.10.0"],a:0,c:"SW1(config)# ip routing\nSW1(config)# interface vlan 10\nSW1(config-if)# ip address 192.168.10.1 255.255.255.0",e:"On a multilayer switch you create an SVI (interface vlan 10), give it the gateway IP, and enable ip routing. encapsulation dot1Q belongs to router-on-a-stick subinterfaces, and ip default-gateway is only for managing a Layer 2 switch."},
+{t:"switch",l:2,q:"A user plugs a small unmanaged switch into a wall port and creates a loop. Which feature protects the network by err-disabling the access port when it receives a BPDU?",o:["Root Guard","BPDU Guard","DHCP Snooping","Port Security"],a:1,e:"BPDU Guard (usually paired with PortFast on access ports) err-disables a port the moment a BPDU arrives — exactly the protection needed against rogue switches and loops on user ports. Root Guard protects the root bridge's position on designated ports."},
+{t:"switch",l:2,q:"Which VTP mode can create VLANs locally but does not participate in VTP advertisements, and keeps its own VLAN database?",o:["Server","Client","Transparent","Off"],a:2,e:"VTP transparent mode forwards advertisements but doesn't apply or originate them; VLANs created stay local. Servers and clients synchronise from advertisements — which is why a rogue server with a higher revision number can wipe VLANs network-wide."},
+{t:"switch",l:3,q:"Users report intermittent connectivity and the switch log shows constant MAC address flapping between two ports, with CPU near 100%. What is the most likely problem?",o:["A faulty NIC sending bad CRCs","A Layer 2 loop with STP not blocking (broadcast storm)","A duplex mismatch","An oversized MTU"],a:1,s:1,e:"MAC flapping between ports, broadcast storms and high CPU are the textbook symptoms of a Layer 2 loop — for example a cable patched between two access ports with PortFast and no BPDU Guard. The same MAC keeps arriving on different ports as frames circulate forever."},
+{t:"switch",l:3,q:"A switch port is configured with port security: maximum 1 MAC, violation mode restrict. An attacker connects a hub and a second device sends traffic. What happens?",o:["The port err-disables immediately","Frames from the second MAC are dropped, a syslog/SNMP alert is raised, and the port stays up","All traffic on the port is blocked including the first device","The port switches to trunk mode"],a:1,e:"Violation modes: protect = silently drop offending frames; restrict = drop + log/notify; shutdown (the default) = err-disable the port. Restrict keeps the legitimate device working while flagging the violation."},
+{t:"switch",l:3,q:"Which command output line confirms an EtherChannel is bundled and in use?",o:["Po1(SU) in show etherchannel summary — S = Layer 2, U = in use","Po1(SD) — S = Layer 2, D = down","Flags: P - device in standby","show ip route lists Po1 as a gateway"],a:0,c:"SW1# show etherchannel summary\nGroup  Port-channel  Protocol    Ports\n1      Po1(SU)         LACP        Gi0/1(P) Gi0/2(P)",e:"In show etherchannel summary, (SU) means Layer 2 and in use, and (P) next to each port means bundled. (D) would mean the port-channel is down."},
+{t:"switch",l:3,q:"In RSTP, which port role provides a backup path to the root bridge on a non-root switch and stays in discarding state?",o:["Designated port","Alternate port","Backup port","Edge port"],a:1,e:"RSTP alternate port = a non-root port that receives BPDUs from another bridge and offers an alternate path to the root; it stays discarding until needed. A backup port backs up a designated port on the same switch (shared segment)."},
+{t:"switch",l:3,q:"A trunk between two switches shows 'native VLAN mismatch' CDP messages, and some untagged traffic leaks between VLANs. Which fix resolves it?",o:["Enable PortFast on the trunk","Set the same native VLAN on both ends of the trunk","Disable CDP","Change both ends to access mode"],a:1,s:1,e:"Untagged frames on a trunk belong to the native VLAN; if the two ends disagree, untagged traffic lands in different VLANs — a connectivity fault and a VLAN-hopping risk. Match the native VLAN on both ends (and use an unused VLAN, not VLAN 1)."},
+{t:"switch",l:1,q:"Which command displays the STP root bridge and port states for VLAN 10?",o:["show spanning-tree vlan 10","show stp brief","show vlan 10","show etherchannel summary"],a:0,c:"SW1# show spanning-tree vlan 10",e:"show spanning-tree vlan 10 shows the root ID, bridge ID, and each port's role and state (root/designated, forwarding/blocking) for that VLAN."},
+{t:"switch",l:2,q:"Which statement about DTP is correct?",o:["DTP frames are tagged with the native VLAN","A port in dynamic auto mode will form a trunk if the other side is dynamic desirable or trunk","Dynamic auto + dynamic auto forms a trunk","switchport mode dynamic desirable disables negotiation"],a:1,e:"Dynamic desirable actively tries to trunk; dynamic auto only responds. Auto + auto stays access — a classic exam trap. switchport nonegotiate is what disables DTP."},
+{t:"switch",l:3,q:"How many active links can a single EtherChannel group support at most on Cisco switches?",o:["2","4","8","16"],a:2,e:"An EtherChannel supports up to 8 active links (with LACP, up to 8 more can sit in standby/hot mode). All member links must share speed, duplex and VLAN configuration."},
+{t:"switch",l:1,q:"What happens to a broadcast frame received on a switch port?",o:["It is dropped","It is flooded out all ports in the same VLAN except the receiving port","It is sent only to the default gateway","It is forwarded based on the routing table"],a:1,e:"Broadcasts (and multicasts, by default) are flooded within the VLAN. Only a Layer 3 boundary stops a broadcast — which is why each VLAN is its own broadcast domain."},
+/* ---------------- ROUTING & OSPF ---------------- */
+{t:"route",l:1,q:"What is the administrative distance of a directly connected route?",o:["0","1","90","110"],a:0,e:"Connected routes have AD 0 — the most trusted. Static = 1, internal EIGRP = 90, OSPF = 110, RIP = 120."},
+{t:"route",l:1,q:"Which command configures a default static route via next hop 10.0.0.1?",o:["ip route 0.0.0.0 0.0.0.0 10.0.0.1","ip default-route 10.0.0.1","ip route default 10.0.0.1","ip gateway 10.0.0.1"],a:0,c:"R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.0.1",e:"A default route matches everything: network 0.0.0.0 with mask 0.0.0.0. In show ip route it appears as 'Gateway of last resort is 10.0.0.1'."},
+{t:"route",l:1,q:"When a router has two routes to the same destination network, which criteria does it use, in order?",o:["Metric, then AD, then prefix length","Prefix length (longest match), then AD, then metric","AD, then prefix length, then metric","It load-balances all of them always"],a:1,e:"The router first picks the longest matching prefix. Only between identical prefixes does AD decide which protocol's route is installed, and then the lowest metric wins within that protocol."},
+{t:"route",l:1,q:"What is the administrative distance of OSPF?",o:["90","100","110","120"],a:2,e:"OSPF AD = 110. Compare: eBGP 20, EIGRP internal 90, IS-IS 115, RIP 120, EIGRP external 170, iBGP 200."},
+{t:"route",l:2,q:"Which configuration creates a floating static route to 172.16.0.0/16 via 10.1.1.2 that only activates when the OSPF route disappears?",o:["ip route 172.16.0.0 255.255.0.0 10.1.1.2","ip route 172.16.0.0 255.255.0.0 10.1.1.2 120","ip route 172.16.0.0 255.255.0.0 10.1.1.2 90","ip route 172.16.0.0 255.255.0.0 10.1.1.2 permanent"],a:1,c:"R1(config)# ip route 172.16.0.0 255.255.0.0 10.1.1.2 120",e:"A floating static needs an AD higher than the primary protocol's. OSPF is 110, so AD 120 keeps the static route out of the table until the OSPF route is withdrawn. AD 90 would beat OSPF immediately."},
+{t:"route",l:2,q:"In OSPF, which multicast address is used to send hellos to all OSPF routers on a segment?",o:["224.0.0.1","224.0.0.5","224.0.0.6","224.0.0.10"],a:1,e:"224.0.0.5 = all OSPF routers; 224.0.0.6 = DR and BDR only (DROTHERs send updates to .6, the DR re-floods to .5). 224.0.0.10 was EIGRP."},
+{t:"route",l:2,q:"What are the default OSPF hello and dead intervals on a broadcast (Ethernet) network?",o:["5 and 20 seconds","10 and 40 seconds","30 and 120 seconds","60 and 180 seconds"],a:1,e:"On broadcast and point-to-point links: hello 10 s, dead 40 s (4× hello). On NBMA: 30/120. Mismatched timers are a common reason neighbours never form."},
+{t:"route",l:2,q:"How is the OSPF router ID chosen if it is not configured with the router-id command?",o:["Lowest IP of any interface","Highest IP address of a loopback interface, else highest IP of an active physical interface","The MAC address of the first interface","The hostname converted to a number"],a:1,e:"Preference order: explicit router-id, then highest loopback IP, then highest active physical interface IP. That's why loopbacks are configured — a physical interface going down shouldn't change the RID."},
+{t:"route",l:2,q:"A router interface is configured as OSPF passive. What does that mean?",o:["OSPF is disabled on the router","The network is advertised but no hellos are sent or received on that interface","The interface only receives LSAs","The router becomes a DROTHER"],a:1,e:"Passive-interface stops hello packets (so no adjacency forms) but the connected network is still advertised into OSPF — ideal for user-facing LAN interfaces."},
+{t:"route",l:2,q:"What is the default OSPF cost of a FastEthernet (100 Mbps) interface?",o:["1","10","64","100"],a:0,e:"OSPF cost = reference bandwidth (10^8 bps) ÷ interface bandwidth (bps). For FastEthernet: 100,000,000 ÷ 100,000,000 = 1. A 1.544 Mbps serial link costs 64, and Gigabit Ethernet also computes to 1 with the default reference — which is why auto-cost reference-bandwidth should be raised on modern networks."},
+{t:"route",l:2,q:"In show ip route, what does the code 'O IA' mean?",o:["OSPF internal route","OSPF inter-area route","OSPF external route","OSPF stub route"],a:1,c:"O IA  10.2.0.0/16 [110/20] via 10.0.0.2, 00:05:11, Gi0/0",e:"O = intra-area, O IA = inter-area (learned via a Type 3 summary LSA from an ABR), O E1/E2 = external routes redistributed into OSPF."},
+{t:"route",l:3,q:"Two OSPF routers on an Ethernet segment are stuck in the 2-WAY state with each other and never reach FULL. Both see each other as neighbours. What is the most likely explanation?",o:["Their hello timers mismatch","Both are DROTHERs — 2-WAY is the normal final state between two DROTHER routers","Their MTUs mismatch","They are in different areas"],a:1,s:1,e:"On broadcast networks, DROTHERs only reach FULL with the DR and BDR; between themselves, 2-WAY is correct and expected. MTU mismatch sticks neighbours in EXSTART/EXCHANGE, and timer/area mismatches prevent even 2-WAY."},
+{t:"route",l:3,q:"An OSPF adjacency is stuck in EXSTART. Which mismatch is the classic cause?",o:["Hello interval mismatch","Interface MTU mismatch","Different OSPF process IDs","Different hostnames"],a:1,s:1,e:"EXSTART is where master/slave negotiation and DBD exchange happen; an MTU mismatch means DBD packets are rejected and the state loops in EXSTART. Hello mismatches stop adjacency much earlier (INIT/down). Process IDs are locally significant and don't need to match."},
+{t:"route",l:3,q:"Which LSA type is generated by the DR to describe all routers on a multi-access network?",o:["Type 1 — Router LSA","Type 2 — Network LSA","Type 3 — Summary LSA","Type 5 — External LSA"],a:1,e:"Type 1: every router describes its own links. Type 2: the DR describes the transit network and its attached routers. Type 3: ABRs summarise between areas. Type 5: ASBRs inject external routes."},
+{t:"route",l:3,q:"A router has these routes to 10.0.0.0: OSPF 10.0.0.0/8, static 10.1.0.0/16, and connected 10.1.5.0/24. A packet arrives for 10.1.5.9. Which route is used?",o:["The OSPF /8 route","The static /16 route","The connected /24 route","The static route because AD 1 beats connected AD 0"],a:2,e:"Longest prefix match is checked before AD: /24 beats /16 beats /8 regardless of protocol. AD only breaks ties between routes with the identical prefix."},
+{t:"route",l:3,q:"What is the OSPF cost of a 10 Gbps link if auto-cost reference-bandwidth is set to 100000 (Mbps)?",o:["1","10","100","2"],a:1,e:"With reference bandwidth 100,000 Mbps: cost = 100000 ÷ 10000 = 10. Raising the reference bandwidth is what makes OSPF distinguish modern high-speed links (with the default 100 Mbps reference, everything ≥100 Mbps costs 1)."},
+{t:"route",l:1,q:"Which command shows only the OSPF neighbour adjacencies and their states?",o:["show ip ospf neighbor","show ip protocols","show ip ospf database","show ip route ospf"],a:0,c:"R1# show ip ospf neighbor",e:"show ip ospf neighbor lists neighbour ID, priority, state (FULL/DR etc.), dead time, address and interface — the first command to run when OSPF 'isn't working'."},
+{t:"route",l:2,q:"On a broadcast network, which router(s) do DROTHER routers form FULL adjacencies with?",o:["All routers on the segment","Only the DR","The DR and the BDR","The router with the highest priority only"],a:2,e:"DROTHERs go FULL only with DR and BDR, reducing adjacencies from a full mesh. The DR/BDR are elected by highest priority, then highest RID; priority 0 means 'never elect me'."},
+{t:"route",l:1,q:"What does the 'C' code mean in show ip route output?",o:["Candidate default","Connected route","Copy of a static route","Core route"],a:1,c:"C    192.168.1.0/24 is directly connected, GigabitEthernet0/0",e:"C = directly connected network, L = local (the interface's own /32 address). S = static, O = OSPF, D = EIGRP, R = RIP, B = BGP."},
+{t:"route",l:3,q:"An interviewer asks: two equal-cost paths exist to a destination. What does Cisco IOS do by default?",o:["Uses only the first path learned","Load-balances across both paths (per-destination by default with CEF)","Prefers the path via the lower router ID only","Installs neither until one fails"],a:1,s:1,e:"Equal-cost routes from the same protocol are all installed and CEF load-balances, per destination flow by default (per-packet is configurable). This is ECMP — a favourite interview topic."},
+/* ---------------- IPV4 SUBNETTING (curated) ---------------- */
+{t:"subnet",l:1,q:"How many usable host addresses are in a /26 subnet?",o:["30","62","64","126"],a:1,e:"/26 leaves 6 host bits: 2^6 = 64 addresses, minus network and broadcast = 62 usable hosts."},
+{t:"subnet",l:1,q:"What is the subnet mask for prefix /27 in dotted decimal?",o:["255.255.255.192","255.255.255.224","255.255.255.240","255.255.255.128"],a:1,e:"/27 = 24 + 3 bits in the last octet: 128+64+32 = 224 → 255.255.255.224. /26 is .192, /28 is .240."},
+{t:"subnet",l:1,q:"How many usable hosts fit in a /30 subnet — the classic point-to-point mask?",o:["1","2","4","6"],a:1,e:"/30 leaves 2 host bits: 4 addresses − network − broadcast = 2 usable — exactly one for each router interface."},
+{t:"subnet",l:2,q:"A host has IP 192.168.1.130/26. What is its network address?",o:["192.168.1.128","192.168.1.129","192.168.1.130","192.168.1.192"],a:0,e:"/26 block size is 64: subnets are .0, .64, .128, .192. 130 falls in the .128 block, so the network is 192.168.1.128 and broadcast is .191."},
+{t:"subnet",l:2,q:"For 192.168.1.130/26, what is the broadcast address and the last usable host?",o:["Broadcast .191, last usable .190","Broadcast .255, last usable .254","Broadcast .192, last usable .191","Broadcast .190, last usable .189"],a:0,e:"The .128/26 subnet spans .128–.191. Broadcast = .191; usable range = .129 to .190."},
+{t:"subnet",l:2,q:"You must split 192.168.10.0/24 into at least 6 subnets. What is the smallest prefix (most hosts kept) that gives 6 subnets?",o:["/26","/27","/28","/25"],a:1,e:"Borrowed bits: 2 bits = 4 subnets (not enough), 3 bits = 8 subnets → /27. Each /27 still holds 30 usable hosts. /26 only yields 4 subnets."},
+{t:"subnet",l:2,q:"What is the wildcard mask equivalent of subnet mask 255.255.255.240 (/28)?",o:["0.0.0.240","0.0.0.15","0.0.0.31","0.0.0.14"],a:1,e:"Wildcard = 255.255.255.255 minus the subnet mask: 255 − 240 = 15 → 0.0.0.15. Wildcard masks are used in ACLs and OSPF network statements."},
+{t:"subnet",l:2,q:"An OSPF network statement uses wildcard mask 0.0.0.3 for an interface. Which prefix length does that correspond to?",o:["/28","/29","/30","/32"],a:2,e:"Wildcard 0.0.0.3 = 4 addresses = 2 host bits → /30. Formula: wildcard octet = 255 − mask octet; 255 − 3 = 252 = /30."},
+{t:"subnet",l:3,q:"Using VLSM on 192.168.33.0/24, you need subnets for 50, 25, 12 and 2 hosts (in that order, largest first). Which set of prefixes is correct and efficient?",o:["/26, /27, /28, /30","/25, /26, /27, /28","/26, /26, /27, /30","/27, /27, /28, /29"],a:0,s:1,e:"50 hosts → 6 host bits → /26 (62). 25 hosts → /27 (30). 12 hosts → /28 (14). 2 hosts → /30 (2). Allocating largest first prevents overlap and waste — total used: 64+32+16+4 = 116 of 256 addresses."},
+{t:"subnet",l:3,q:"How many /28 subnets can be created from a /23 network?",o:["16","32","64","128"],a:1,e:"From /23 to /28 borrows 5 bits: 2^5 = 32 subnets. (Each /28 has 14 usable hosts.)"},
+{t:"subnet",l:3,q:"A company is assigned 10.20.30.0/23. What is the range of usable host addresses in this network?",o:["10.20.30.1 – 10.20.31.254","10.20.30.1 – 10.20.30.254","10.20.30.0 – 10.20.31.255","10.20.30.1 – 10.20.30.510"],a:0,e:"/23 = mask 255.255.254.0, block size 2 in the third octet. Network = 10.20.30.0, broadcast = 10.20.31.255, so usable hosts run 10.20.30.1 to 10.20.31.254 (510 hosts)."},
+{t:"subnet",l:2,q:"Which prefix gives exactly 14 usable hosts per subnet?",o:["/27","/28","/29","/26"],a:1,e:"/28 leaves 4 host bits: 16 − 2 = 14 usable. /27 gives 30, /29 gives 6, /26 gives 62."},
+{t:"subnet",l:1,q:"In the address 172.16.5.44/16, what is the network portion?",o:["172.16","172","172.16.5","5.44"],a:0,e:"/16 means the first two octets (172.16) identify the network; the remaining two octets (5.44) are the host portion. Network address: 172.16.0.0."},
+{t:"subnet",l:3,q:"An ACL must match exactly the subnet 10.1.2.0/23. Which wildcard mask is correct?",o:["0.0.0.255","0.0.1.255","0.0.2.255","0.0.1.0"],a:1,e:"/23 mask = 255.255.254.0 → wildcard = 0.0.1.255. The '1' in the third octet means 'ignore the last bit of this octet', covering 10.1.2.0–10.1.3.255."},
+/* ---------------- IPV6 ---------------- */
+{t:"ipv6",l:1,q:"How many bits are in an IPv6 address?",o:["64","96","128","256"],a:2,e:"IPv6 addresses are 128 bits, written as eight groups (hextets) of 16 bits in hexadecimal — versus 32 bits for IPv4."},
+{t:"ipv6",l:1,q:"What is the IPv6 loopback address?",o:["fe80::1","::1","::","ff02::1"],a:1,e:"::1 is loopback (the compressed form of 0:0:0:0:0:0:0:1). :: alone is the unspecified address, fe80::/10 is link-local, and ff02::1 is all-nodes multicast."},
+{t:"ipv6",l:1,q:"Which prefix identifies IPv6 link-local addresses?",o:["fc00::/7","fe80::/10","ff00::/8","2000::/3"],a:1,e:"Link-local = fe80::/10 (in practice fe80:: through febf::). fc00::/7 is unique local, ff00::/8 is multicast, 2000::/3 is global unicast."},
+{t:"ipv6",l:1,q:"What is the fully compressed form of 2001:0db8:0000:0000:0000:ff00:0042:8329?",o:["2001:db8::ff00:42:8329","2001:db8::ff00:4283:29","2001:db8:0:0:ff00:42:8329","2001::db8:ff00:42:8329"],a:0,e:"Two rules: drop leading zeros in each hextet, and replace ONE run of all-zero hextets with ::. The longest zero run here is three hextets, giving 2001:db8::ff00:42:8329."},
+{t:"ipv6",l:2,q:"How does IPv6 replace ARP for resolving a neighbour's link-layer address?",o:["It still uses ARP broadcasts","NDP uses ICMPv6 Neighbor Solicitation sent to a solicited-node multicast address","DHCPv6 returns the MAC address","Routers maintain a global MAC table"],a:1,e:"IPv6 has no ARP and no broadcast. Neighbor Discovery (ICMPv6 types 135/136) sends a Neighbor Solicitation to the target's solicited-node multicast address (ff02::1:ffxx:xxxx) instead of shouting to everyone."},
+{t:"ipv6",l:2,q:"In EUI-64 interface ID formation, what two changes are made to the 48-bit MAC address?",o:["FFFE is appended at the end and the first bit is inverted","FF:FE is inserted in the middle and the 7th bit (U/L) is flipped","The MAC is hashed with MD5","The OUI is replaced with the subnet ID"],a:1,e:"EUI-64: split the MAC in half, insert FF:FE, and invert the universal/local bit (bit 7 of the first byte). Example: MAC 00:1A:2B:3C:4D:5E → interface ID 021A:2BFF:FE3C:4D5E."},
+{t:"ipv6",l:2,q:"Which command must be configured globally before a Cisco router will forward IPv6 packets?",o:["ipv6 routing enable","ipv6 unicast-routing","ipv6 cef","ipv6 enable"],a:1,c:"R1(config)# ipv6 unicast-routing",e:"Without ipv6 unicast-routing the router behaves as an IPv6 host: it can have addresses but won't route between interfaces or build a routing table."},
+{t:"ipv6",l:2,q:"What is the IPv6 equivalent of the IPv4 TTL field?",o:["Flow Label","Traffic Class","Hop Limit","Next Header"],a:2,e:"Hop Limit is decremented by each router and the packet is dropped at zero — same job as TTL. Traffic Class ≈ ToS/DSCP, Flow Label marks flows, Next Header ≈ Protocol."},
+{t:"ipv6",l:2,q:"A host uses SLAAC to configure itself. From where does it learn the network prefix and default gateway?",o:["From a DHCPv6 server only","From ICMPv6 Router Advertisement messages sent by the router","From DNS","From its own MAC address alone"],a:1,e:"Routers send Router Advertisements (ICMPv6 type 134) containing the prefix and flags. With SLAAC (A flag set) the host builds its own address from that prefix + an interface ID, and uses the RA's source as its default gateway."},
+{t:"ipv6",l:3,q:"Which statement about IPv6 fragmentation is correct?",o:["Routers fragment packets exactly like IPv4","Only the source host may fragment; routers drop oversized packets and send ICMPv6 Packet Too Big","IPv6 packets can never be fragmented","Fragmentation uses the MF flag in the base header"],a:1,e:"IPv6 routers never fragment. Path MTU Discovery is mandatory in effect: an oversized packet triggers ICMPv6 Type 2 (Packet Too Big) and the source must fragment (using a Fragment extension header) or shrink."},
+{t:"ipv6",l:3,q:"An interface has IPv6 address 2001:db8:acad:1::10/64. A packet is sent to ff02::1:ff00:10. What is this address type and purpose?",o:["All-routers multicast, used for routing updates","The solicited-node multicast address for the interface, used by NDP instead of broadcast","A unique local address for the interface","An anycast address for the subnet"],a:1,e:"Every unicast address gets a solicited-node multicast address: ff02::1:ff00:0/104 + the last 24 bits of the unicast address (here ::10 → ff02::1:ff00:10). Neighbor Solicitations are sent there so only the owner listens."},
+{t:"ipv6",l:3,q:"Which IPv6 address type is routable on the public internet equivalent of a public IPv4 address?",o:["Unique local (fc00::/7)","Link-local (fe80::/10)","Global unicast (2000::/3)","Solicited-node multicast"],a:2,e:"Global unicast addresses (currently allocated from 2000::/3) are the public, internet-routable addresses. Unique local is the private-range equivalent, and link-local never leaves the link."},
+{t:"ipv6",l:1,q:"Which command shows a summary of IPv6 addresses on a router's interfaces?",o:["show ip interface brief","show ipv6 interface brief","show ipv6 route","show running-config | include ipv6"],a:1,c:"R1# show ipv6 interface brief",e:"show ipv6 interface brief is the IPv6 twin of the classic IPv4 command — interface, status, and addresses at a glance."},
+{t:"ipv6",l:2,q:"What is the size of the fixed IPv6 header, and does it contain a checksum?",o:["20 bytes, with checksum","40 bytes, no header checksum","40 bytes, with checksum","60 bytes, no checksum"],a:1,e:"The IPv6 base header is a fixed 40 bytes and has NO header checksum — error checking is left to upper layers, which speeds up router processing. IPv4's header is variable (20–60 bytes) with a checksum."},
+/* ---------------- SECURITY & ACLs ---------------- */
+{t:"sec",l:1,q:"Which numbered range belongs to standard IPv4 ACLs?",o:["100–199","1–99","2000–2699","1300–1999 is extended only"],a:1,e:"Standard ACLs: 1–99 and expanded range 1300–1999. Extended ACLs: 100–199 and 2000–2699. Standard ACLs filter on source IP only."},
+{t:"sec",l:1,q:"What sits at the end of every ACL, even though you can't see it?",o:["An implicit permit any","An implicit deny any","A logging statement","A remark"],a:1,e:"Every ACL ends with an invisible 'deny any'. If no line matches, traffic is dropped — which is why an ACL needs at least one permit statement to pass anything at all."},
+{t:"sec",l:1,q:"Which AAA protocol uses TCP port 49 and encrypts the entire payload?",o:["RADIUS","TACACS+","Kerberos","LDAP"],a:1,e:"TACACS+ runs over TCP 49 and encrypts the whole payload, and it separates authentication, authorization and accounting. RADIUS uses UDP 1812/1813 and encrypts only the password."},
+{t:"sec",l:1,q:"What must exist on a router before you can generate RSA keys for SSH?",o:["A VLAN and an SVI","A hostname and an IP domain name","An ACL on the vty lines","A DHCP pool"],a:1,c:"R1(config)# ip domain-name example.com\nR1(config)# crypto key generate rsa",e:"crypto key generate rsa fails until the device has a non-default hostname and an ip domain-name, because the key is named hostname.domain-name. Then configure vty lines with transport input ssh and login local."},
+{t:"sec",l:2,q:"Where should a standard ACL be placed, and why?",o:["As close to the source as possible, to save bandwidth","As close to the destination as possible, because it can only filter by source address","On the internet edge only","Placement does not matter"],a:1,e:"Standard ACLs match only the source address, so placing one near the source would block that source from everywhere. Place standard ACLs near the destination; place extended ACLs (which match source, destination, ports) near the source."},
+{t:"sec",l:2,q:"Which ACL line permits only host 192.168.1.50?",o:["permit 192.168.1.50 0.0.0.255","permit host 192.168.1.50","permit 192.168.1.50 255.255.255.255","permit any 192.168.1.50"],a:1,c:"R1(config)# access-list 10 permit host 192.168.1.50",e:"The 'host' keyword means wildcard 0.0.0.0 — match this exact address. Wildcard 0.0.0.255 would match the whole /24."},
+{t:"sec",l:2,q:"Which extended ACL line blocks Telnet from the 10.0.0.0/8 network to server 172.16.5.5 but nothing else?",o:["access-list 110 deny tcp 10.0.0.0 0.255.255.255 host 172.16.5.5 eq 23","access-list 110 deny ip 10.0.0.0 0.255.255.255 any","access-list 10 deny 10.0.0.0 0.255.255.255","access-list 110 permit tcp any any eq 23"],a:0,e:"Extended ACLs match protocol, source, destination and port: deny tcp 10.0.0.0/8 → host 172.16.5.5 eq 23 (Telnet). Remember a permit statement must follow, or the implicit deny blocks everything else too."},
+{t:"sec",l:2,q:"DHCP snooping protects against rogue DHCP servers. Which statement is correct?",o:["All ports are trusted by default","Ports facing the legitimate DHCP server/uplinks are configured trusted; client ports are untrusted and only DHCP client messages are allowed from them","DHCP snooping encrypts DHCP traffic","It only works on routers"],a:1,e:"With DHCP snooping on, all ports are untrusted by default: they may send DHCP Discover/Request but not Offer/Ack. The port toward the real server is set 'ip dhcp snooping trust'. The binding table it builds also powers Dynamic ARP Inspection."},
+{t:"sec",l:2,q:"Which attack does Dynamic ARP Inspection (DAI) stop?",o:["DHCP starvation","ARP spoofing / poisoning (man-in-the-middle)","VLAN hopping","MAC flooding"],a:1,e:"DAI validates every ARP packet on untrusted ports against the DHCP snooping binding table (IP ↔ MAC ↔ port ↔ VLAN). Forged ARPs claiming 'I am the gateway' get dropped."},
+{t:"sec",l:2,q:"What does the 'secret' keyword do differently from 'password' in a username command?",o:["Nothing, they are aliases","secret stores a hashed (one-way) password; password stores clear text unless service password-encryption is on","password is hashed with SHA-512; secret is clear text","secret only works for enable mode"],a:1,c:"R1(config)# username admin secret Str0ng!Pass",e:"username ... secret stores a one-way hash (MD5 on classic IOS, scrypt on newer). username ... password stores clear text — service password-encryption only applies a weak, reversible Type 7 cipher."},
+{t:"sec",l:3,q:"Traffic from a newly added branch is dropped by the router even though routing is correct. The interface has ACL 100 inbound containing only two deny lines for a virus outbreak. What is the real problem?",o:["ACLs must be applied outbound","The implicit deny any at the end of ACL 100 drops everything not denied explicitly — there is no permit","ACL 100 is a standard ACL range so it can't work inbound","The ACL needs a route-map"],a:1,s:1,e:"Classic operational trap: an ACL with only deny statements permits nothing, because the implicit deny any catches everything else. Add 'access-list 100 permit ip any any' after the specific denies."},
+{t:"sec",l:3,q:"An interviewer asks why TACACS+ is preferred over RADIUS for device administration. Which answer is strongest?",o:["TACACS+ is faster because it uses UDP","TACACS+ encrypts the entire payload and separates authorization, so per-command authorization is possible; RADIUS combines authentication and authorization and encrypts only the password","RADIUS cannot do accounting","TACACS+ works without a server"],a:1,s:1,e:"For device admin, TACACS+ wins on: full-payload encryption over TCP 49, and granular per-command authorization because AAA functions are separate. RADIUS (UDP, password-only encryption, combined auth/authz) is better suited to network access (802.1X, VPN logins)."},
+{t:"sec",l:3,q:"Which syslog severity level is the MOST severe, and what is its name?",o:["Level 7 — debugging","Level 0 — emergencies","Level 3 — errors","Level 5 — notifications"],a:1,e:"Syslog severities run 0 (emergencies — system unusable) down to 7 (debugging). Lower number = more severe. Level 5 notifications are normal-but-significant events like interface up/down."},
+{t:"sec",l:3,q:"A switchport receives a frame with a spoofed source MAC equal to the gateway's MAC, from a user port. Which feature, relying on the DHCP snooping table, drops invalid ARP replies but cannot stop this raw frame? And which feature would limit the damage?",o:["DAI drops it; nothing else needed","DAI only inspects ARP packets — a raw spoofed Ethernet frame is a job for port security (MAC limits/sticky) and 802.1X","Port security inspects ARP; DAI limits MACs","STP blocks the port"],a:1,s:1,e:"DAI validates ARP messages only. MAC spoofing with ordinary frames is countered by port security (limiting/sticky MACs, violation actions) and 802.1X authentication. Knowing each feature's exact scope is a common interview separator."},
+{t:"sec",l:1,q:"Which protocol should replace Telnet for remote device management, and why?",o:["HTTP, because it uses port 80","SSH, because it encrypts the session; Telnet sends everything including passwords in clear text","FTP, because it is faster","SNMP, because it has communities"],a:1,e:"SSH (TCP 22) encrypts credentials and the whole session. Telnet (TCP 23) is clear text — anyone on the path can read the enable password. Disable Telnet with transport input ssh on vty lines."},
+{t:"sec",l:2,q:"An ACL is applied to an interface. How many ACLs can be applied per interface?",o:["Unlimited","One per protocol, per direction (e.g., one IPv4 inbound and one IPv4 outbound)","Only one total","Two inbound, one outbound"],a:1,e:"The rule: one ACL per protocol, per direction, per interface. So an interface can carry one IPv4-in, one IPv4-out, one IPv6-in and one IPv6-out simultaneously."},
+/* ---------------- IP SERVICES ---------------- */
+{t:"svc",l:1,q:"What is the correct order of the DHCP address assignment process?",o:["Offer, Discover, Request, Acknowledge","Discover, Offer, Request, Acknowledge","Request, Discover, Offer, Acknowledge","Discover, Request, Offer, Acknowledge"],a:1,e:"DORA: the client Discovers (broadcast), the server Offers, the client Requests the offered address, and the server Acknowledges. Client uses UDP source port 68, server port 67."},
+{t:"svc",l:1,q:"In NAT terminology, what is the 'inside global' address?",o:["The private address of an internal host","The public address that represents an internal host on the internet","The public address of an external server","The translated destination address"],a:1,e:"Inside local = the host's real private IP. Inside global = the public IP the outside world sees for that host. Outside global = the remote server's real public IP; outside local = how it appears inside."},
+{t:"svc",l:1,q:"Which type of NAT lets many inside hosts share ONE public IP address?",o:["Static NAT","Dynamic NAT without overload","PAT (NAT overload)","NAT64"],a:2,e:"PAT translates many inside addresses to one public address, distinguishing sessions by source port numbers (up to ~65k per protocol). Configured with the 'overload' keyword."},
+{t:"svc",l:1,q:"Which command shows the active NAT translations on a router?",o:["show ip nat statistics","show ip nat translations","show nat table","show ip route nat"],a:1,c:"R1# show ip nat translations",e:"show ip nat translations lists each live mapping (inside local ↔ inside global, with ports for PAT). show ip nat statistics gives counters and pool information."},
+{t:"svc",l:2,q:"Users on VLAN 30 can't get DHCP addresses. The DHCP server sits on another subnet and works for other VLANs. The SVI for VLAN 30 has no helper configuration. What is missing?",o:["A static route to the server","ip helper-address pointing to the DHCP server on the VLAN 30 SVI","DHCP snooping trust on all ports","An ACL permitting UDP 53"],a:1,s:1,e:"DHCP Discover is a broadcast and routers don't forward broadcasts. ip helper-address on the SVI (the clients' gateway) converts it to a unicast relay to the server. Other VLANs working proves the server itself is fine."},
+{t:"svc",l:2,q:"Which command correctly configures PAT so the 192.168.1.0/24 LAN shares the router's outside interface address?",o:["ip nat inside source list 1 interface GigabitEthernet0/0 overload, with ACL 1 permitting 192.168.1.0 0.0.0.255","ip nat outside source list 1 pool WAN overload","ip nat inside destination list 1 interface Gi0/0","nat overload 192.168.1.0"],a:0,c:"R1(config)# access-list 1 permit 192.168.1.0 0.0.0.255\nR1(config)# ip nat inside source list 1 interface GigabitEthernet0/0 overload",e:"PAT overload: define which inside addresses may translate (ACL 1), then 'ip nat inside source list 1 interface <outside-int> overload'. Don't forget ip nat inside / ip nat outside on the respective interfaces."},
+{t:"svc",l:2,q:"Why is accurate time (NTP) operationally important on network devices?",o:["It speeds up routing convergence","Log timestamps, certificates and authentication (e.g., Kerberos) all depend on synchronised clocks","NTP assigns IP addresses","It is only cosmetic"],a:1,e:"Without synced time, syslog correlation across devices is guesswork and certificates may appear not-yet-valid or expired. NTP uses UDP 123; stratum 1 servers sync directly to a reference clock (stratum 0)."},
+{t:"svc",l:2,q:"What is the key security difference between SNMPv2c and SNMPv3?",o:["v2c uses TCP, v3 uses UDP","v3 provides authentication and encryption (authPriv); v2c uses clear-text community strings","v3 cannot send traps","v2c supports views, v3 does not"],a:1,e:"SNMPv2c 'security' is a clear-text community string — effectively a password anyone can sniff. SNMPv3 adds user-based authentication and optional encryption. Managers poll agents on UDP 161; traps go to the manager on UDP 162."},
+{t:"svc",l:2,q:"Which DSCP value is the standard marking for voice (bearer) traffic?",o:["AF31 (26)","EF (46)","CS0 (0)","AF11 (10)"],a:1,e:"Expedited Forwarding = DSCP 46 (binary 101110) is the standard for voice bearer traffic, which then gets priority queuing (LLQ). Signalling is often marked AF31 or CS3."},
+{t:"svc",l:3,q:"A site has 400 users but only one public IP. Some users report new sessions occasionally fail at peak times while existing sessions keep working. What is the most plausible cause?",o:["The NAT pool is exhausted","PAT port exhaustion on the single public address","The DHCP scope is full","DNS is rate-limiting"],a:1,s:1,e:"With PAT, each session consumes a source port on the one public IP (~65,535 per protocol/destination tuple). At peak, new sessions can't get a port while established ones continue — the fix is adding public IPs to a NAT pool."},
+{t:"svc",l:3,q:"Which HSRP detail is correct?",o:["HSRP virtual MAC format is 0000.5e00.01xx","HSRP virtual MAC format is 0000.0c07.acxx, where xx is the group number in hex","HSRP is an open standard also called VRRP","HSRP load-balances traffic between both routers by default"],a:1,e:"HSRP (Cisco proprietary): virtual MAC 0000.0c07.acXX. VRRP is the open standard (virtual MAC 0000.5e00.01XX). GLBP is the Cisco protocol that actually load-balances across gateways; HSRP is active/standby per group."},
+{t:"svc",l:3,q:"In QoS, what does LLQ add to CBWFQ?",o:["It encrypts the priority queue","A strict-priority queue for delay-sensitive traffic (voice) on top of class-based fair queuing for the rest","It marks packets with DSCP","It polices all classes to the same rate"],a:1,e:"LLQ = CBWFQ + a priority queue with policing, so voice gets low latency/jitter while other classes share remaining bandwidth fairly. Marking (DSCP/CoS) is a separate step done as close to the source as possible."},
+{t:"svc",l:1,q:"Which DNS record type maps a hostname to an IPv6 address?",o:["A","AAAA","MX","PTR"],a:1,e:"A = IPv4 address, AAAA = IPv6 address, MX = mail exchanger, PTR = reverse lookup (IP to name), CNAME = alias."},
+{t:"svc",l:2,q:"A router is the DHCP server for 192.168.5.0/24. Which pool configuration is correct?",o:["ip dhcp pool LAN, network 192.168.5.0 255.255.255.0, default-router 192.168.5.1, dns-server 8.8.8.8","dhcp pool LAN, subnet 192.168.5.0/24, gateway 192.168.5.1","ip dhcp server 192.168.5.0, range 1-254","service dhcp pool 5"],a:0,c:"R1(config)# ip dhcp pool LAN\nR1(dhcp-config)# network 192.168.5.0 255.255.255.0\nR1(dhcp-config)# default-router 192.168.5.1\nR1(dhcp-config)# dns-server 8.8.8.8",e:"IOS DHCP pools use: ip dhcp pool <name>, network, default-router, dns-server (plus domain-name/lease). Also exclude gateway/static addresses first with ip dhcp excluded-address."},
+{t:"svc",l:3,q:"Which statement about FTP is correct and exam-relevant?",o:["FTP uses one connection on UDP 21","FTP uses TCP 21 for control and TCP 20 for data in active mode, and sends credentials in clear text","FTP is encrypted by default","FTP uses port 69"],a:1,e:"FTP: control TCP 21, data TCP 20 (active mode). Credentials are clear text — like Telnet. Port 69/UDP is TFTP, which has no authentication at all."},
+/* ---------------- WIRELESS ---------------- */
+{t:"wifi",l:1,q:"Which three 2.4 GHz channels do not overlap with each other?",o:["1, 5, 9","1, 6, 11","2, 7, 12","1, 4, 8"],a:1,e:"In the 2.4 GHz band, channels 1, 6 and 11 are the only fully non-overlapping set — the basis of every cellular-style AP channel plan."},
+{t:"wifi",l:1,q:"Which Wi-Fi generation corresponds to 802.11ac?",o:["Wi-Fi 4","Wi-Fi 5","Wi-Fi 6","Wi-Fi 3"],a:1,e:"802.11n = Wi-Fi 4, 802.11ac = Wi-Fi 5 (5 GHz only), 802.11ax = Wi-Fi 6 (2.4 + 5 GHz, later 6 GHz as 6E)."},
+{t:"wifi",l:1,q:"What does SSID represent?",o:["The AP's MAC address","The name of the wireless network that clients see and join","The encryption key","The channel number"],a:1,e:"SSID is the network name broadcast (or hidden) by APs. The BSSID is the AP radio's MAC address for a given SSID; a group of APs sharing an SSID forms an ESS."},
+{t:"wifi",l:2,q:"In a Cisco enterprise WLAN, what protocol tunnels traffic between a lightweight AP and the WLC, and on which UDP ports?",o:["GRE, ports 47","CAPWAP — control UDP 5246, data UDP 5247","LWAPP over TCP 12223 only","SNMP, ports 161/162"],a:1,e:"Lightweight APs join a WLC using CAPWAP: control channel UDP 5246 (DTLS-encrypted) and data channel UDP 5247. The AP itself makes no forwarding decisions in centralised (local) mode."},
+{t:"wifi",l:2,q:"What is the main improvement of WPA3-Personal over WPA2-Personal?",o:["It removes the need for a password","It replaces the PSK 4-way handshake with SAE, giving forward secrecy and protection against offline dictionary attacks","It uses WEP with longer keys","It only works on 6 GHz"],a:1,e:"WPA3 uses Simultaneous Authentication of Equals (SAE): captured handshakes can't be cracked offline, and each session gets unique keys (forward secrecy). WPA2-Personal with AES-CCMP remains acceptable; WPA/TKIP and WEP are deprecated/insecure."},
+{t:"wifi",l:2,q:"A 'fat' autonomous AP vs a lightweight AP — which statement is correct?",o:["Lightweight APs are configured fully via their own CLI","Autonomous APs run full IOS and forward traffic independently; lightweight APs depend on a WLC for management and policy","Autonomous APs cannot use WPA2","Lightweight APs never need the WLC after joining"],a:1,e:"Autonomous APs are standalone — full configuration and forwarding on the AP. Lightweight APs run a split-MAC architecture: real-time functions on the AP, management/control on the WLC via CAPWAP. FlexConnect lets some APs keep switching locally if the WLC link fails."},
+{t:"wifi",l:3,q:"Users in one corner of an office report slow Wi-Fi while signal strength looks strong. A survey shows three APs on channel 6 all hearing each other loudly. What is the problem?",o:["Adjacent-channel interference","Co-channel interference — APs on the same channel share airtime and contend","The SSID is hidden","WPA3 is slower than WPA2"],a:1,s:1,e:"Strong signal ≠ good Wi-Fi. APs (and clients) on the same channel in range of each other form one contention domain — only one can talk at a time. Fix with a proper 1/6/11 reuse plan and reduced transmit power so cells don't overlap excessively."},
+{t:"wifi",l:3,q:"Which 802.11 standard introduced operation in both 2.4 and 5 GHz with a maximum theoretical rate around 600 Mbps using 4 spatial streams?",o:["802.11g","802.11n","802.11ac","802.11a"],a:1,e:"802.11n (Wi-Fi 4) added MIMO (up to 4 streams), 40 MHz channels and both bands, topping out near 600 Mbps. 802.11g is 54 Mbps on 2.4 GHz only; 802.11ac moved to 5 GHz with wider channels and MU-MIMO (downlink)."},
+{t:"wifi",l:2,q:"In WPA2/WPA3-Enterprise, how are users authenticated?",o:["One shared passphrase for everyone","802.1X/EAP against a RADIUS server, with per-user credentials","MAC address filtering only","WPS PIN"],a:1,e:"Enterprise mode uses 802.1X: the AP/WLC (authenticator) passes EAP to a RADIUS server (authentication server) — per-user identity, dynamic keys, and easy revocation. Personal mode uses one shared PSK for all."},
+{t:"wifi",l:1,q:"Which band generally offers more non-overlapping channels and less interference, but shorter range?",o:["2.4 GHz","5 GHz","900 MHz","60 GHz only for Wi-Fi"],a:1,e:"5 GHz has many more channels and less non-Wi-Fi interference, but higher frequencies attenuate faster through walls — hence smaller cells than 2.4 GHz."},
+/* ---------------- AUTOMATION & SDN ---------------- */
+{t:"auto",l:1,q:"Which data format uses indentation to define structure and is used in Ansible playbooks?",o:["JSON","XML","YAML","CSV"],a:2,e:"YAML (indentation-based, human-friendly) is Ansible's playbook language. JSON uses braces and quoted keys; XML uses tags. All three appear in CCNA automation questions."},
+{t:"auto",l:1,q:"In a REST API call, which HTTP method is used to retrieve (read) a resource?",o:["POST","PUT","GET","DELETE"],a:2,e:"CRUD mapping: Create = POST, Read = GET, Update = PUT/PATCH, Delete = DELETE. A successful GET returns HTTP 200."},
+{t:"auto",l:1,q:"What is the core idea of SDN (Software-Defined Networking)?",o:["Every device is configured by CLI only","The control plane is separated from the data plane and centralised in a controller","Routers stop using IP addresses","Networks run without protocols"],a:1,e:"SDN decouples control (deciding paths) from data-plane forwarding. A controller has a network-wide view and programs devices via southbound APIs; applications talk to the controller via northbound APIs."},
+{t:"auto",l:2,q:"Which protocol/model pairing is correct for device programmability?",o:["NETCONF uses XML encoding over SSH; YANG is the data modelling language","NETCONF uses JSON over Telnet; YANG is a routing protocol","RESTCONF runs over SNMP; YANG replaces OSPF","NETCONF is Cisco-proprietary and CLI-based"],a:0,e:"NETCONF (RFC 6241) carries XML-encoded config over SSH (port 830) using YANG models. RESTCONF is its REST/HTTPS cousin supporting JSON or XML. YANG only models the data — it isn't a protocol itself."},
+{t:"auto",l:2,q:"Which statement about Ansible is correct?",o:["It requires an agent installed on every managed device","It is agentless, connects over SSH, and uses YAML playbooks in a push model","It only manages Linux servers, never network devices","It uses a pull model with certificates"],a:1,e:"Ansible: agentless, SSH-based, push model, YAML playbooks. Puppet and Chef are the agent-based (typically pull) tools in the classic CCNA comparison."},
+{t:"auto",l:2,q:"An API request returns HTTP status 401. What does it mean?",o:["Resource not found","Bad request syntax","Unauthorized — authentication is missing or invalid","Server internal error"],a:2,e:"401 = unauthorised (bad/absent credentials or token). 400 = bad request, 403 = authenticated but not allowed, 404 = not found, 500 = server error. 200 = OK, 201 = created."},
+{t:"auto",l:3,q:"Which JSON snippet is syntactically valid?",o:["{ 'interface': 'Gi0/1', 'enabled': true }","{\"interface\": \"Gi0/1\", \"enabled\": true}","{ interface: Gi0/1, enabled: yes }","[ interface = \"Gi0/1\" ]"],a:1,e:"JSON requires double quotes around keys and string values, true/false in lowercase, and key–value pairs inside braces. Single quotes and unquoted strings are invalid — a very common exam check."},
+{t:"auto",l:3,q:"In an SDN architecture, APIs between the controller and network devices (such as NETCONF or OpenFlow) are called what?",o:["Northbound APIs","Southbound APIs","East-west APIs","Management APIs"],a:1,s:1,e:"Southbound = controller → devices (OpenFlow, NETCONF, OpFlex). Northbound = applications → controller (usually REST). This direction vocabulary is standard interview material."},
+{t:"auto",l:2,q:"Which Cisco platform is the enterprise SDN controller for campus networks (formerly DNA Center)?",o:["Cisco ISE","Cisco Catalyst Center","Cisco Prime Infrastructure only","Cisco WLC"],a:1,e:"Catalyst Center (formerly Cisco DNA Center) is the campus controller for automation, assurance and policy (with SD-Access). ISE handles identity/policy (AAA, 802.1X); a WLC manages only wireless."},
+{t:"auto",l:1,q:"Which of these is a valid characteristic of JSON?",o:["It uses opening and closing tags like <name>","Data is stored as key–value pairs; keys are strings in double quotes","It cannot represent arrays","It is a Cisco-proprietary format"],a:1,e:"JSON = JavaScript Object Notation: key–value pairs and ordered arrays, language-independent and the default format of most REST APIs. Tags belong to XML."},
+/* ---------------- EXTRA DEPTH (all topics ≥ 15) ---------------- */
+{t:"wifi",l:1,q:"What is the maximum data rate of the 802.11g standard?",o:["11 Mbps","54 Mbps","300 Mbps","600 Mbps"],a:1,e:"802.11b = 11 Mbps, 802.11a/g = 54 Mbps, 802.11n reaches 600 Mbps with 4 streams. 802.11g runs at 54 Mbps on 2.4 GHz and is backward compatible with 802.11b."},
+{t:"wifi",l:1,q:"What does a BSSID identify?",o:["The name users see when joining","The MAC address of an AP's radio for one SSID (one BSS)","The IP address of the WLC","The client's MAC address"],a:1,e:"SSID = the network name. BSSID = the Layer 2 identity of one BSS — effectively the AP radio's MAC for that SSID. Many BSSIDs (APs) sharing one SSID form an ESS."},
+{t:"wifi",l:2,q:"On a Cisco WLC, to which type of interface is a WLAN normally bound so clients land in the right VLAN?",o:["Management interface","Dynamic interface","Virtual interface","Service port"],a:1,e:"A dynamic interface works like an SVI for one VLAN/subnet, and each WLAN maps to one. The management interface runs the WLC itself; the virtual interface is used for DHCP relay/web-auth presentation; the service port is out-of-band management."},
+{t:"wifi",l:2,q:"A branch office AP must keep switching local traffic even if the WAN link (and its CAPWAP tunnel to the central WLC) fails. Which AP mode provides this?",o:["Local mode","FlexConnect mode","Monitor mode","Sniffer mode"],a:1,e:"FlexConnect APs can switch traffic locally at the branch and survive WLC/WAN loss for already-connected clients. Local mode tunnels everything to the WLC; monitor/sniffer modes don't serve clients."},
+{t:"wifi",l:3,q:"A client shows RSSI of −55 dBm, which looks strong, yet throughput is poor. The noise floor is −85 dBm. What is the SNR, and is it the problem?",o:["SNR is 30 dB — healthy; look elsewhere (e.g., contention or interference bursts)","SNR is 140 dB — impossible value","SNR is −30 dB — the signal is unusable","SNR cannot be computed from RSSI"],a:0,s:1,e:"SNR = RSSI − noise floor = (−55) − (−85) = 30 dB, which is good (voice-grade needs roughly ≥25 dB). Signal quality is fine, so the slowness is more likely co-channel contention or non-Wi-Fi interference — check channel utilisation, not power."},
+{t:"auto",l:1,q:"In JSON, which symbols enclose an array?",o:["Curly braces { }","Square brackets [ ]","Angle brackets < >","Parentheses ( )"],a:1,e:"JSON objects use { } for key–value pairs; arrays are ordered lists inside [ ]. Angle brackets belong to XML."},
+{t:"auto",l:2,q:"An API call successfully creates a new resource. Which HTTP status code should it return?",o:["200 OK","201 Created","204 No Content only","301 Moved Permanently"],a:1,e:"201 Created is the correct response to a successful POST that creates a resource. 200 is a general success (typical GET/PUT), 204 is success with no body (often DELETE), 301 is a redirect."},
+{t:"auto",l:2,q:"How does Puppet typically deliver configuration to devices?",o:["Agentless SSH push of YAML playbooks","Agents on devices periodically pull a compiled catalog from a Puppet master and apply it","It uses Telnet screen-scraping","It only works through DNA Center"],a:1,e:"Puppet is agent-based: the master compiles a catalog from manifests, and agents pull and apply it on a cycle. The agentless SSH + YAML playbook description fits Ansible."},
+{t:"auto",l:3,q:"Which statement about YAML is correct?",o:["YAML requires braces and brackets for all structures","YAML uses indentation to show structure, is human-readable, and is a superset of JSON","YAML cannot represent lists","YAML is a binary format"],a:1,s:1,e:"YAML relies on indentation (spaces, not tabs) rather than braces, which is why a single mis-indented line breaks an Ansible playbook. JSON documents are also valid YAML."},
+{t:"auto",l:3,q:"An engineer wants model-driven access to a router over HTTPS using REST principles with JSON encoding. Which protocol fits?",o:["NETCONF","RESTCONF","SNMPv3","NETFLOW"],a:1,e:"RESTCONF maps YANG-modeled data to REST operations over HTTPS, with JSON or XML encoding. NETCONF does the same job but over SSH with XML only; SNMP is for monitoring/management, not model-driven config."},
+{t:"ipv6",l:2,q:"Which interface command makes a Cisco router interface obtain its IPv6 address automatically using SLAAC?",o:["ipv6 address dhcp","ipv6 address autoconfig","ipv6 enable slaac","ipv6 address eui-64"],a:1,c:"R1(config-if)# ipv6 address autoconfig",e:"ipv6 address autoconfig enables SLAAC: the interface builds its address from the prefix in Router Advertisements. 'ipv6 address <prefix> eui-64' is different — you supply the prefix manually and only the interface ID is derived."},
+{t:"sec",l:1,q:"What is the advantage of 'enable secret' over 'enable password'?",o:["It can be longer","It stores the password as a one-way hash instead of clear text","It works without a console cable","It encrypts all traffic"],a:1,e:"enable secret stores an MD5 hash (type 5; newer IOS uses stronger types). enable password stores clear text unless the weak type-7 'service password-encryption' is applied. Always use secret."},
+{t:"sec",l:2,q:"Which command applies the weak Type 7 encryption to all currently clear-text passwords in the configuration?",o:["encrypt all passwords","service password-encryption","password encryption aes","security passwords min-length 10"],a:1,c:"R1(config)# service password-encryption",e:"service password-encryption applies reversible Type 7 encryption to passwords (console, vty, username password). It stops casual shoulder-surfing only — prefer 'secret' hashes wherever supported."},
+{t:"sec",l:2,q:"In an 802.1X deployment, what role does the switch (or AP) play?",o:["Supplicant","Authenticator — it passes EAP between the client and the authentication server","Authentication server","Certificate authority"],a:1,e:"802.1X roles: the client is the supplicant, the switch/AP is the authenticator (it blocks the port until success and relays EAP), and the RADIUS server is the authentication server that makes the decision."},
+{t:"sec",l:3,q:"An attacker exploits the native VLAN with a double-tagged 802.1Q frame (VLAN hopping). Which mitigation set is most effective?",o:["Enable Telnet and monitor it","Move the native VLAN to an unused VLAN, disable DTP (switchport nonegotiate), and set all unused ports to an unused access VLAN, shut down","Only enable STP PortFast","Use VLAN 1 for everything so tags match"],a:1,s:1,e:"Double-tagging works because the first switch strips the outer tag when it matches the native VLAN. Defences: native VLAN = unused/decoy VLAN (or tag native traffic), DTP off, unused ports parked in a dead VLAN and shut. Keeping everything on VLAN 1 makes the attack easier, not harder."},
+/* ---------------- BANK EXPANSION ---------------- */
+{t:"fund",l:1,q:"Which port does HTTPS use?",o:["80","443","8080","22"],a:1,e:"HTTPS = TCP 443. HTTP is 80; 8080 is a common alternate/proxy port; 22 is SSH."},
+{t:"fund",l:1,q:"Which port is used by SMTP to send email between servers?",o:["110","143","25","587 is only for receiving"],a:2,e:"SMTP uses TCP 25 for relaying mail (587 is the submission port for clients). POP3 is 110 and IMAP is 143 — those are for retrieving mail."},
+{t:"fund",l:1,q:"TFTP uses which port and transport protocol?",o:["TCP 21","UDP 69","TCP 69","UDP 161"],a:1,e:"TFTP = UDP 69, with no authentication and no directory listing — used for booting and config/image transfers on trusted networks. UDP 161 is SNMP polling."},
+{t:"fund",l:1,q:"Which four pieces of information does a DHCP server typically give a client?",o:["IP address, subnet mask, default gateway, DNS server","IP address, MAC address, hostname, VLAN","IP address, port number, gateway, certificate","Subnet mask, TTL, MTU, DSCP"],a:0,e:"A DHCP lease normally includes the IP address, subnet mask, default gateway and DNS server (plus lease time and the server's own address). MAC and hostname come from the client, not the server."},
+{t:"fund",l:1,q:"At which OSI layer do routers operate and make forwarding decisions?",o:["Layer 1","Layer 2","Layer 3","Layer 4"],a:2,e:"Routers forward packets at Layer 3 using destination IP addresses and the routing table. Switches forward at Layer 2 by MAC; hubs repeat at Layer 1."},
+{t:"fund",l:1,q:"What is the maximum speed of a Cat5e cable at the full 100 m distance?",o:["100 Mbps","1 Gbps","10 Gbps","10 Mbps"],a:1,e:"Cat5e is rated for 1 Gbps (1000BASE-T) up to 100 m. Cat6 reaches 10 Gbps only up to about 55 m; Cat6a does 10 Gbps at the full 100 m."},
+{t:"fund",l:2,q:"What is the standard MTU of an Ethernet frame's payload?",o:["512 bytes","1500 bytes","9000 bytes","1518 bytes"],a:1,e:"Standard Ethernet MTU = 1500 bytes of payload. The full frame is 1518 bytes with header and FCS. 9000 bytes refers to jumbo frames, which must be enabled deliberately."},
+{t:"fund",l:2,q:"What is the Ethernet broadcast MAC address?",o:["00:00:00:00:00:00","FF:FF:FF:FF:FF:FF","01:00:5E:00:00:01","FF:FF:FF:FF:FF:00"],a:1,e:"FF:FF:FF:FF:FF:FF is the Layer 2 broadcast address — every device in the VLAN processes it. 01:00:5E:xx:xx:xx is the IPv4 multicast MAC range."},
+{t:"fund",l:2,q:"Which address is a Class D multicast address?",o:["192.168.224.1","224.0.0.5","240.0.0.1","127.0.0.1"],a:1,e:"Class D = 224.0.0.0 – 239.255.255.255, reserved for multicast (224.0.0.5 is OSPF). 240+ is experimental Class E; 127 is loopback."},
+{t:"fund",l:2,q:"What is the purpose of TCP windowing (the receive window)?",o:["Encryption negotiation","Flow control — the receiver tells the sender how much data it can buffer","Choosing the route","Error correction"],a:1,e:"The window size is flow control: the receiver advertises how much unacknowledged data it can accept, so a fast sender doesn't overwhelm a slow receiver. It slides forward as data is acknowledged."},
+{t:"fund",l:3,q:"What are the minimum header sizes of TCP and UDP?",o:["TCP 20 bytes, UDP 8 bytes","TCP 8 bytes, UDP 20 bytes","Both 20 bytes","TCP 40 bytes, UDP 16 bytes"],a:0,s:1,e:"TCP header = 20 bytes minimum (up to 60 with options) — sequence numbers, window, flags and more. UDP's fixed header is just 8 bytes: source port, destination port, length, checksum. That overhead difference is a classic interview comparison."},
+{t:"fund",l:3,q:"Which IPv4 header field stops a packet from looping forever, and what happens when it reaches zero?",o:["Fragment offset; the packet is reassembled","TTL; the router discards the packet and sends an ICMP Time Exceeded","Header checksum; the packet is corrected","Protocol; the packet is defragmented"],a:1,e:"Each router decrements TTL by 1; at zero the packet is dropped and ICMP Time Exceeded is returned — the mechanism traceroute exploits by sending packets with TTL 1, 2, 3…"},
+{t:"fund",l:3,q:"What is the minimum valid Ethernet frame size, and what is a frame smaller than this called?",o:["64 bytes — a runt","46 bytes — a giant","128 bytes — a jumbo","512 bytes — a baby giant"],a:0,e:"Frames must be at least 64 bytes (including FCS). Undersized frames are runts — usually from collisions or faulty NICs. Oversized frames are giants."},
+{t:"fund",l:2,q:"Which command on a Windows host shows its IP address, mask and gateway?",o:["ifconfig","ipconfig","show ip interface brief","netstat -r"],a:1,e:"ipconfig (ipconfig /all for full detail including DHCP/DNS/MAC) is the Windows command. ifconfig/ip addr are Linux/macOS; show ip interface brief is Cisco IOS."},
+{t:"switch",l:1,q:"Which command puts switch port Gi0/5 into VLAN 20 as an access port?",o:["switchport vlan 20","switchport mode access, then switchport access vlan 20","access vlan 20 enable","interface vlan 20, then port Gi0/5"],a:1,c:"SW1(config-if)# switchport mode access\nSW1(config-if)# switchport access vlan 20",e:"Access port assignment is a two-step interface configuration: switchport mode access, then switchport access vlan 20. 'interface vlan 20' creates an SVI — a different thing entirely."},
+{t:"switch",l:1,q:"Which command shows ports that are in err-disabled state and why?",o:["show interfaces status err-disabled","show vlan brief","show port-security","show log only"],a:0,c:"SW1# show interfaces status err-disabled",e:"show interfaces status err-disabled lists every err-disabled port and the feature that disabled it (port-security, BPDU guard, link-flap…). Fix the cause, then shut/no shut (or configure errdisable recovery)."},
+{t:"switch",l:2,q:"By default, which VLANs are allowed across a Cisco trunk?",o:["Only VLAN 1","Only the native VLAN","All VLANs, 1–4094","Only VLANs with SVIs"],a:2,e:"A new trunk allows all VLANs (1–4094) by default. Restricting with 'switchport trunk allowed vlan' is a security and STP-scope best practice — but forgetting to add a new VLAN is a classic outage cause."},
+{t:"switch",l:2,q:"Which command assigns a voice VLAN of 150 to an access port that also carries data VLAN 10?",o:["switchport voice vlan 150","switchport access vlan 150","voice vlan enable 150","switchport trunk allowed vlan 10,150"],a:0,c:"SW1(config-if)# switchport access vlan 10\nSW1(config-if)# switchport voice vlan 150",e:"An IP phone port keeps switchport access vlan for the PC data and adds switchport voice vlan 150; the phone tags its voice traffic with 802.1Q and the PC's traffic stays untagged in the data VLAN."},
+{t:"switch",l:2,q:"What is the default STP forward delay, i.e., how long does a port spend in each of the listening and learning states?",o:["2 seconds","15 seconds","20 seconds","50 seconds"],a:1,e:"802.1D defaults: hello 2 s, max age 20 s, forward delay 15 s — so listening (15) + learning (15) = 30 s before forwarding, and up to ~50 s total convergence after a topology change. RSTP exists precisely to beat this."},
+{t:"switch",l:3,q:"How does RSTP achieve sub-second-to-few-seconds convergence on point-to-point links?",o:["It disables BPDUs","A proposal/agreement handshake synchronises ports without waiting for timers","It uses longer hello timers","It floods all traffic permanently"],a:1,s:1,e:"RSTP's proposal/agreement mechanism lets two switches synchronise a link in milliseconds: the designated side proposes, the other blocks its non-edge ports and agrees. Timer-based waiting is the fallback (e.g., shared media or legacy bridges)."},
+{t:"switch",l:3,q:"Root Guard is enabled on a port. A superior BPDU arrives on it. What happens?",o:["The port becomes the new root port","The port moves to root-inconsistent (blocking) state until the superior BPDUs stop","The port is err-disabled permanently","The switch raises its own priority to 0"],a:1,e:"Root Guard protects the intended root's position: a port receiving a superior BPDU goes root-inconsistent and stops forwarding until the offending BPDUs cease, then recovers automatically. Check with show spanning-tree inconsistentports."},
+{t:"switch",l:1,q:"Which STP version is the default on Cisco Catalyst switches?",o:["802.1D STP","PVST+","RSTP (802.1w)","MST (802.1s)"],a:1,e:"Cisco switches run PVST+ by default — one STP instance per VLAN, built on 802.1D timers. Rapid PVST+ (802.1w based) is the usual upgrade recommendation."},
+{t:"switch",l:2,q:"What does BPDU Filter do when enabled globally with PortFast (the usual pairing)?",o:["It err-disables ports receiving BPDUs","It stops PortFast ports from sending or receiving BPDUs entirely","It filters only superior BPDUs","It encrypts BPDUs"],a:1,e:"BPDU Filter suppresses BPDUs on PortFast ports completely. It's riskier than BPDU Guard: a looped device won't be detected at all, which is why Guard is the safer default recommendation."},
+{t:"route",l:1,q:"What is the administrative distance of a static route?",o:["0","1","20","110"],a:1,e:"Static route AD = 1 (0 is connected). eBGP = 20, OSPF = 110."},
+{t:"route",l:1,q:"What is the administrative distance of an eBGP route?",o:["20","90","170","200"],a:0,e:"eBGP AD = 20. iBGP = 200, EIGRP external = 170, EIGRP internal = 90."},
+{t:"route",l:2,q:"What is the administrative distance of a RIP route?",o:["90","100","110","120"],a:3,e:"RIP AD = 120 — the least trusted of the classic IGPs here: EIGRP 90, OSPF 110, IS-IS 115, RIP 120."},
+{t:"route",l:2,q:"Which conditions must match for two OSPF routers to become neighbours? (Choose the set that is fully correct.)",o:["Same process ID, same hostname style","Same area, matching hello/dead timers, same subnet/mask, matching authentication, matching stub flag","Same router ID, same MTU only","Same IOS version"],a:1,e:"OSPF adjacency checklist: same area ID, same subnet and mask, hello/dead timers equal, authentication matches, stub/NSSA flags match, and unique router IDs. The process ID is locally significant — it does NOT need to match."},
+{t:"route",l:2,q:"Which command advertises a default route into OSPF?",o:["ip route 0.0.0.0 0.0.0.0 null0","default-information originate (under router ospf)","redistribute static only","network 0.0.0.0 255.255.255.255 area 0"],a:1,c:"R1(config-router)# default-information originate",e:"default-information originate injects a Type 5 default LSA (requires a default route in the table unless 'always' is added). A static default alone stays local to that router."},
+{t:"route",l:3,q:"Which LSA type does an ABR generate to advertise routes from one area into another?",o:["Type 1","Type 2","Type 3 — Summary LSA","Type 7"],a:2,e:"Type 3 summary LSAs are how routes cross area boundaries via ABRs. Type 7 is the NSSA external LSA, converted to Type 5 by the ABR."},
+{t:"route",l:3,q:"What is the administrative distance of an iBGP route, and why is it so high (untrusted)?",o:["20 — because iBGP is the most trusted","200 — because within an AS, routes learned via iBGP are trusted less than IGP routes to avoid loops, since iBGP relies on the IGP for reachability","170 — same as EIGRP external","255 — unknown"],a:1,e:"iBGP AD = 200. iBGP doesn't compute paths inside the AS — it depends on an IGP — so Cisco makes it the least preferred common source. AD 255 means 'unknown/untrusted, never install'."},
+{t:"route",l:1,q:"Which routing protocols are classless (carry the subnet mask in updates)?",o:["RIPv1 and IGRP","OSPF, EIGRP and RIPv2","Only BGP","RIPv1 only"],a:1,e:"Classless protocols (OSPF, EIGRP, RIPv2, IS-IS, BGP) include the mask, so they support VLSM and discontiguous networks. RIPv1 and the old IGRP were classful."},
+{t:"route",l:2,q:"On a point-to-point serial link, which static route configuration is valid and common?",o:["ip route 10.0.0.0 255.0.0.0 Serial0/0/0 (exit interface only)","Static routes always need a next-hop IP","ip route via the interface MAC","Exit interfaces are never allowed"],a:0,e:"On point-to-point links there's exactly one possible receiver, so an exit-interface-only static route works fine. On multi-access Ethernet, prefer a next-hop IP (or both) to avoid excessive ARP/proxy-ARP behaviour."},
+{t:"subnet",l:1,q:"How many usable hosts are in a /24 network?",o:["256","254","255","252"],a:1,e:"2^8 = 256 addresses − network − broadcast = 254 usable hosts in every /24."},
+{t:"subnet",l:2,q:"You borrow 4 bits from a /24. How many subnets do you get, and how many usable hosts per subnet?",o:["8 subnets, 30 hosts","16 subnets, 14 hosts","16 subnets, 30 hosts","4 subnets, 62 hosts"],a:1,e:"Borrowing 4 bits → 2^4 = 16 subnets (/28). Remaining host bits = 4 → 16 − 2 = 14 usable hosts each."},
+{t:"subnet",l:2,q:"Host 10.0.0.65/27 — what is its subnet's network address?",o:["10.0.0.32","10.0.0.64","10.0.0.65","10.0.0.96"],a:1,e:"/27 block size = 32: blocks are .0, .32, .64, .96… 65 sits in the .64 block (64–95), so the network address is 10.0.0.64."},
+{t:"subnet",l:3,q:"Which summary route covers exactly 192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24 and 192.168.3.0/24?",o:["192.168.0.0/22","192.168.0.0/23","192.168.0.0/21","192.168.4.0/22"],a:0,s:1,e:"Four /24s = 2^2 networks → summarise 2 bits up: /22. 192.168.0.0/22 spans .0.0 to .3.255 — exactly the four networks, nothing extra. /23 covers only two; /21 covers eight (too many)."},
+{t:"subnet",l:3,q:"Does host 172.16.10.55 belong to subnet 172.16.8.0/22?",o:["No — it belongs to 172.16.12.0/22","Yes — /22 spans 172.16.8.0 to 172.16.11.255","No — /22 networks step by 8","Yes, but only as a broadcast address"],a:1,e:"/22 block size in the third octet = 4: subnets are .0, .4, .8, .12… The .8 subnet covers .8.0–.11.255, so 172.16.10.55 is a normal host inside it."},
+{t:"subnet",l:2,q:"What is the first usable host address of subnet 192.168.1.64/26?",o:["192.168.1.64","192.168.1.65","192.168.1.1","192.168.1.63"],a:1,e:"Network = .64, so the first assignable address is network + 1 = .65. The subnet runs to broadcast .127, last usable .126."},
+{t:"ipv6",l:1,q:"What is the IPv6 all-nodes multicast address?",o:["ff02::2","ff02::1","ff02::5","fe80::1"],a:1,e:"ff02::1 = all nodes on the link (the closest thing to a broadcast). ff02::2 = all routers; ff02::5 = OSPFv3 routers."},
+{t:"ipv6",l:1,q:"How many hextets (16-bit groups) are in a full IPv6 address?",o:["4","6","8","16"],a:2,e:"128 bits ÷ 16 = 8 hextets, written in hexadecimal separated by colons."},
+{t:"ipv6",l:1,q:"What does the address :: (all zeros) represent in IPv6?",o:["Loopback","The unspecified address — 'no address' (used during DAD/startup)","Broadcast","Default route only"],a:1,e:":: is the unspecified address — a host uses it as a source before it has an address (e.g., during Duplicate Address Detection). Loopback is ::1; the default route is ::/0."},
+{t:"ipv6",l:2,q:"In a Router Advertisement, what does the M flag tell hosts?",o:["Use SLAAC for everything","Addresses are available via stateful DHCPv6","Only DNS comes from DHCPv6","Multicast routing is enabled"],a:1,e:"M (Managed) flag = get your address from stateful DHCPv6. O (Other) flag = use SLAAC for the address but fetch 'other' config (DNS, domain) from stateless DHCPv6."},
+{t:"ipv6",l:2,q:"What is dual-stack?",o:["Running two routers in parallel","Running IPv4 and IPv6 simultaneously on the same devices and interfaces","Two IPv6 addresses per interface","A tunneling protocol"],a:1,e:"Dual-stack means devices run both protocol stacks at once — the most common migration strategy. Tunneling (6to4, manual tunnels) and translation (NAT64) are the other two families."},
+{t:"ipv6",l:3,q:"Which IPv6 header field carries QoS priority marking, equivalent to the IPv4 ToS/DSCP field?",o:["Flow Label","Traffic Class","Hop Limit","Next Header"],a:1,e:"The 8-bit Traffic Class field carries DSCP markings just like IPv4's ToS byte. The 20-bit Flow Label identifies a flow for special handling but is not the DSCP field."},
+{t:"ipv6",l:3,q:"Link-local addresses are drawn from fe80::/10, but on an interface they always use which prefix length?",o:["/10","/48","/64","/128"],a:2,e:"Although the reserved range is fe80::/10, link-local addresses are formed in fe80::/64 — the first 64 bits are fe80:0000:0000:0000 and the interface ID fills the last 64 bits."},
+{t:"ipv6",l:2,q:"Which five message types make up Neighbor Discovery Protocol?",o:["Discover, Offer, Request, Ack, Release","Router Solicitation, Router Advertisement, Neighbor Solicitation, Neighbor Advertisement, Redirect","Echo, Echo Reply, Time Exceeded, Unreachable, Redirect","Hello, DBD, LSR, LSU, LSAck"],a:1,e:"NDP (ICMPv6 types 133–137): RS, RA, NS, NA and Redirect. Together they replace ARP, router discovery and ICMP redirects from IPv4."},
+{t:"ipv6",l:3,q:"Which IPv4 header features were removed in IPv6? (Choose the correct set.)",o:["TTL and Protocol","Header checksum and router fragmentation (plus options moved to extension headers)","Source and destination addresses","Length and version fields"],a:1,s:1,e:"IPv6 dropped the header checksum (upper layers handle it) and in-path fragmentation (source-only now), and moved options into extension headers — all to make router forwarding faster. TTL became Hop Limit; Protocol became Next Header."},
+{t:"sec",l:1,q:"What makes a firewall 'stateful'?",o:["It has a GUI","It tracks the state of connections and automatically allows return traffic of permitted sessions","It inspects at Layer 2 only","It blocks all traffic by default"],a:1,e:"A stateful firewall keeps a connection table: outbound traffic that was permitted gets its replies allowed back in without explicit rules. A simple packet filter (ACL) judges every packet in isolation."},
+{t:"sec",l:1,q:"Which of these is a Layer 2 attack?",o:["IP spoofing","MAC flooding (CAM table overflow)","SYN flood","DNS poisoning"],a:1,e:"MAC flooding overflows the switch's CAM table so it floods traffic like a hub — countered by port security. SYN floods are Layer 4; IP spoofing is Layer 3."},
+{t:"sec",l:2,q:"Which command enables SSH version 2 only on a router?",o:["ip ssh version 2","ssh version 2 enable","transport ssh 2","crypto ssh v2"],a:0,c:"R1(config)# ip ssh version 2",e:"ip ssh version 2 forces SSHv2 (v1 has known weaknesses). Prereqs: hostname, domain name, RSA keys, and vty lines with login local + transport input ssh."},
+{t:"sec",l:2,q:"What does port-security 'sticky' learning do?",o:["It shuts the port when a new MAC appears","It learns the connected device's MAC dynamically and writes it into the running config as a static secure address","It sticks the port to VLAN 1","It disables aging of the CAM table"],a:1,e:"Sticky ports learn the first MAC(s) and convert them to secure static entries in the running-config — save the config and the same device is still allowed after a reload, while others trigger the violation action."},
+{t:"sec",l:3,q:"In AAA, what does the accounting component actually record?",o:["Only failed logins","Start/stop records of user sessions and commands executed — who did what, and when","The device's routing table changes","Password hashes"],a:1,s:1,e:"Accounting answers 'who did what, when' — session start/stop times and (with TACACS+) every command a user ran. It's the audit trail you need after an incident or a bad change."},
+{t:"sec",l:3,q:"A rogue device floods the switch with DHCP Discover requests using random MAC addresses until the DHCP pool is empty. What is this attack, and what stops it?",o:["DHCP spoofing; stopped by ACLs","DHCP starvation; mitigated by port security (limiting MACs per port) and DHCP snooping rate limits","ARP poisoning; stopped by DAI alone","MAC flooding; stopped by STP"],a:1,s:1,e:"DHCP starvation exhausts the address pool with fake requests. Port security caps how many MACs one port can present, and DHCP snooping can rate-limit DHCP messages on untrusted ports. DAI doesn't help here — it validates ARP, not DHCP."},
+{t:"sec",l:3,q:"Why are named ACLs often preferred over numbered ACLs in production?",o:["They support more protocols","Individual entries can be deleted or inserted by sequence number without rebuilding the whole ACL","They are applied automatically","They don't have an implicit deny"],a:1,e:"Named ACLs show sequence numbers, so you can remove or insert one line (no access-list … / resequence) instead of deleting and re-typing the entire list. The implicit deny exists in both."},
+{t:"sec",l:1,q:"What does a VPN primarily provide when connecting sites over the internet?",o:["Faster routing","Confidentiality and integrity through encryption across an untrusted network","Free bandwidth","Automatic IP addressing"],a:1,e:"A VPN builds an encrypted tunnel over a public network so traffic gains confidentiality (encryption), integrity (hashing) and peer authentication — e.g., IPsec site-to-site."},
+{t:"sec",l:2,q:"Which wireless security standard introduced AES-CCMP as the required encryption?",o:["WEP","WPA (TKIP)","WPA2","WPA3 only"],a:2,e:"WPA2 (802.11i) mandates AES-CCMP. Original WPA used TKIP as a stopgap for WEP hardware; WPA3 keeps AES (with GCMP in some modes) and adds SAE."},
+{t:"svc",l:1,q:"NTP uses which port and protocol?",o:["UDP 123","TCP 123","UDP 514","TCP 49"],a:0,e:"NTP = UDP 123. UDP 514 is syslog; TCP 49 is TACACS+."},
+{t:"svc",l:1,q:"Which protocol sends device log messages to a central server, on UDP 514?",o:["SNMP","Syslog","NetFlow","TFTP"],a:1,e:"Syslog forwards timestamped event messages (severities 0–7) to a syslog server on UDP 514. SNMP is for monitoring/managing; NetFlow exports traffic-flow records."},
+{t:"svc",l:2,q:"At what point in a DHCP lease does the client first try to renew it, and how?",o:["At 25%, by broadcast","At 50% of the lease (T1), by unicast directly to the leasing server","At 87.5%, by unicast","Only after expiry, by broadcast"],a:1,e:"T1 = 50%: client unicasts a REQUEST to the original server. If that fails, T2 = 87.5%: it broadcasts to any server (rebinding). After 100% the address must be given up."},
+{t:"svc",l:2,q:"Besides DHCP, which other UDP broadcast services does ip helper-address forward by default?",o:["None — only DHCP","DNS (53), TFTP (69), NetBIOS name service (137) and others in a default set of eight","Only SNMP traps","ARP requests"],a:1,e:"The IOS default helper set forwards eight UDP broadcast types (time 37, TACACS 49, DNS 53, DHCP/BOOTP 67–68, TFTP 69, NetBIOS 137–138). You can trim it with no ip forward-protocol udp — a favourite exam detail."},
+{t:"svc",l:3,q:"What is the default HSRP hello priority value, and what decides the active router when priorities tie?",o:["Priority 100 default; highest priority wins, ties broken by highest IP address on the interface","Priority 0 default; lowest IP wins","Priority 255; MAC address decides","Priority 100; the first router to boot always stays active"],a:0,e:"HSRP default priority = 100 (range 0–255); highest priority wins, tie → highest interface IP. And without 'preempt', a recovered higher-priority router will NOT take back the active role — another favourite trap."},
+{t:"svc",l:2,q:"Where is Layer 2 QoS marking carried, and how many bits does it have?",o:["In the IP header, 6 bits (DSCP)","In the 802.1Q tag's PCP/CoS field, 3 bits (values 0–7)","In the MAC address, 2 bits","In the TCP header, 4 bits"],a:1,e:"CoS/PCP = 3 bits inside the 802.1Q tag (so it only exists on trunks/tagged links). DSCP = 6 bits in the IP header and survives routing — mark with DSCP end-to-end, map to CoS on LAN trunks."},
+{t:"svc",l:3,q:"How does VRRP differ from HSRP in terminology and default preemption?",o:["No difference at all","VRRP calls the active router 'master' (others are backups) and preemption is ON by default; HSRP uses active/standby and preempt is off by default","VRRP is Cisco proprietary","HSRP preemption is on by default"],a:1,s:1,e:"VRRP (open standard, RFC 5798): master/backup, virtual MAC 0000.5e00.01xx, preempt enabled by default. HSRP (Cisco): active/standby, MAC 0000.0c07.acxx, preempt off by default."},
+{t:"svc",l:1,q:"A DNS 'A' record maps what to what?",o:["A name to an IPv6 address","A hostname to an IPv4 address","An IP to a hostname","A domain to its mail server"],a:1,e:"A = hostname → IPv4. AAAA = hostname → IPv6. PTR = IP → hostname (reverse). MX = mail servers for the domain."},
+{t:"wifi",l:1,q:"802.11b operates in which band, at what maximum rate?",o:["5 GHz, 54 Mbps","2.4 GHz, 11 Mbps","2.4 GHz, 54 Mbps","5 GHz, 11 Mbps"],a:1,e:"802.11b: 2.4 GHz, 11 Mbps. 802.11a is the 5 GHz/54 Mbps twin; 802.11g brought 54 Mbps to 2.4 GHz."},
+{t:"wifi",l:2,q:"WPA2's mandatory encryption/integrity method is…",o:["RC4 with TKIP","AES with CCMP","DES","WEP with 104-bit keys"],a:1,e:"WPA2 (802.11i) requires AES-CCMP. TKIP/RC4 was WPA1's stopgap; WEP's RC4 implementation is broken regardless of key length."},
+{t:"wifi",l:2,q:"Who decides when a wireless client roams to a different AP?",o:["The WLC forces it","The client device itself, based on its own roaming thresholds","The old AP hands it off","DNS redirects it"],a:1,e:"Roaming is a client decision — the client monitors signal and initiates the move (802.11k/v/r can assist with neighbour lists, fast transition and steering hints, but the client still chooses)."},
+{t:"wifi",l:3,q:"What is special about DFS channels in the 5 GHz band?",o:["They are reserved for Bluetooth","APs must vacate the channel if radar is detected, because the band is shared with radar systems","They double the transmit power allowed","They only work outdoors"],a:1,s:1,e:"DFS (Dynamic Frequency Selection) channels share spectrum with weather/military radar: the AP must scan before use and leave immediately if radar appears — which is why a 5 GHz cell sometimes changes channel 'by itself'."},
+{t:"wifi",l:3,q:"What does WPA3 transition mode do?",o:["It converts WPA3 clients to WEP","It lets WPA2 and WPA3 devices use the same SSID during migration","It disables encryption for old devices","It forces all clients to 6 GHz"],a:1,e:"Transition (mixed) mode runs WPA2-PSK and WPA3-SAE on one SSID so legacy devices keep working while new ones get SAE. It slightly weakens the WPA3 guarantee, so it's a migration step, not an end state."},
+{t:"wifi",l:1,q:"Antenna gain is measured in which unit?",o:["dBm","dBi","MHz","RSSI"],a:1,e:"Gain is measured in dBi (relative to an isotropic radiator). Transmit power and RSSI are in dBm (relative to 1 mW)."},
+{t:"wifi",l:2,q:"In 802.1X for WLANs, what does EAP stand for and where does it run?",o:["Extended Access Protocol — between AP and WLC only","Extensible Authentication Protocol — carried between the client (supplicant) and the authentication server, relayed by the AP/WLC","Encrypted AP Protocol — inside CAPWAP only","Enterprise Addressing Plan — in DHCP"],a:1,e:"EAP is the framework that carries the actual authentication method (PEAP, EAP-TLS…) end-to-end between supplicant and RADIUS server; the authenticator (AP/WLC/switch) just relays it."},
+{t:"auto",l:1,q:"What is an API?",o:["A type of cable","A defined interface that lets software components request services and exchange data in a standard way","A routing protocol","An encryption algorithm"],a:1,e:"An Application Programming Interface defines how software asks another system for data or actions — in networking, usually REST APIs over HTTPS with JSON."},
+{t:"auto",l:1,q:"Which data encoding does NETCONF use?",o:["JSON only","XML","YAML","Binary"],a:1,e:"NETCONF sessions (over SSH, port 830) exchange XML-encoded messages structured by YANG models. RESTCONF is the variant that also allows JSON."},
+{t:"auto",l:2,q:"What is the difference between HTTP PUT and PATCH in a REST API?",o:["PUT reads, PATCH writes","PUT replaces the entire resource; PATCH applies a partial update","PATCH creates, PUT deletes","There is no difference"],a:1,e:"PUT = full replacement of the resource with what you send. PATCH = partial modification. Both are 'update' in CRUD terms."},
+{t:"auto",l:2,q:"Match the tool to its vocabulary: Ansible → playbooks, Puppet → ?, Chef → ?",o:["Puppet → cookbooks, Chef → manifests","Puppet → manifests, Chef → cookbooks/recipes","Puppet → playbooks, Chef → playbooks","Puppet → recipes, Chef → manifests"],a:1,e:"Ansible: playbooks (YAML). Puppet: manifests (in catalogs). Chef: cookbooks containing recipes. These three pairings are standard CCNA comparison material."},
+{t:"auto",l:3,q:"Which list contains ONLY valid JSON data types?",o:["string, number, boolean, null, object, array","string, integer, float, char, date","text, binary, link, tuple","number, symbol, function, array"],a:0,s:1,e:"JSON has exactly six types: string, number (no separate int/float), boolean, null, object and array. There is no date type — dates travel as strings."},
+{t:"auto",l:2,q:"Which controller is the brain of a Cisco ACI data-center fabric?",o:["APIC (Application Policy Infrastructure Controller)","Catalyst Center","vManage only for ACI","WLC"],a:0,e:"APIC is the SDN controller for Cisco ACI (data center). Catalyst Center runs campus/SD-Access; vManage is SD-WAN; a WLC manages wireless only."},
+{t:"auto",l:2,q:"REST APIs are described as 'stateless'. What does that mean?",o:["They don't use IP addresses","Each request must contain everything needed to process it; the server keeps no client session state between requests","They are free of charge","They only work within one country"],a:1,e:"Statelessness: every request is self-contained (auth token, resource ID, payload). The server doesn't remember previous requests — which is what makes REST APIs scale and easy to load-balance."},
+{t:"auto",l:3,q:"Which of these is a southbound protocol/API used between an SDN controller and network devices?",o:["OpenFlow","REST (northbound intent API)","SNMP traps to an NMS","SSH CLI by a human"],a:0,e:"OpenFlow is the classic southbound protocol: the controller installs flow entries directly in switches' forwarding tables. NETCONF and OpFlex are other southbound interfaces; REST intent APIs face north toward applications."}
+];
+
+/* =====================================================================
+   SUBNETTING GENERATOR — every value computed, so always accurate.
+   The generator space (networks × prefixes × question types) plus the
+   curated bank above takes the unique-question pool past 1,000.
+   ===================================================================== */
+function rnd(n){ return Math.floor(Math.random()*n); }
+function pick(arr){ return arr[rnd(arr.length)]; }
+function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function ipStr(o){ return o.join("."); }
+function genSubnetQuestion(){
+  const bases = [[192,168,rnd(50),0],[10,rnd(40),rnd(200),0],[172,16+rnd(16),rnd(200),0],[192,168,rnd(200),0],[10,rnd(200),rnd(200),0]];
+  const base = pick(bases);
+  const prefix = pick([24,24,25,26,26,27,27,28,28,29,30,22,23]);
+  const hostBits = 32 - prefix;
+  const block = Math.pow(2, hostBits);               // addresses per subnet
+  const total = Math.pow(2, 32 - 24);                // work inside last two octets for /22-/30
+  // choose a random host inside a random subnet of the base /24 (or /16-style base)
+  const subnetIndex = rnd(Math.floor(256 / Math.min(block,256)) || 1);
+  // Simpler robust approach: build from a random 32-bit base aligned to /24
+  let b = [base[0], base[1], base[2], 0];
+  if(prefix < 24){ b = [base[0], base[1], 0, 0]; }
+  const baseNum = ((b[0]*256 + b[1])*256 + b[2])*256 + b[3];
+  const parentSize = prefix < 24 ? Math.pow(2, 32-16) : 256;
+  const subnetsInParent = Math.pow(2, (prefix<24? prefix-16 : prefix-24));
+  const idx = rnd(Math.max(1, Math.min(subnetsInParent, 1024)));
+  const netNum = baseNum + idx*block;
+  const hostOffset = block > 2 ? 1 + rnd(block-2) : 1;
+  const hostNum = netNum + hostOffset;
+  const bcNum = netNum + block - 1;
+  const toIp = n => [Math.floor(n/16777216)%256, Math.floor(n/65536)%256, Math.floor(n/256)%256, n%256].join(".");
+  const net = toIp(netNum), bc = toIp(bcNum), host = toIp(hostNum);
+  const usable = block - 2;
+  const maskOctets = [0,1,2,3].map(i => { const bits = Math.max(0, Math.min(8, prefix - i*8)); return bits===0?0:256-Math.pow(2,8-bits); });
+  const mask = maskOctets.join(".");
+  const wild = maskOctets.map(o=>255-o).join(".");
+  const type = rnd(6);
+  const distract = (correct, makers) => {
+    const set = new Set([correct]); const out=[correct];
+    for(const m of makers){ let v; let guard=0; do { v = m(); guard++; } while(set.has(v) && guard<40); if(!set.has(v)){ set.add(v); out.push(v);} }
+    while(out.length<4){ const v = String(rnd(250)+2); if(!set.has(v)){ set.add(v); out.push(v);} }
+    return shuffle(out.slice(0,4));
+  };
+  let q, opts, ans, exp;
+  if(type===0){
+    q = `A host has the address ${host}/${prefix}. What is the network address of its subnet?`;
+    opts = distract(net, [()=>toIp(netNum+block), ()=>toIp(netNum-block), ()=>host]);
+    ans = net;
+    exp = `/${prefix} has a block size of ${block} addresses. ${host} falls in the block starting at ${net}, which runs to broadcast ${bc}.`;
+  } else if(type===1){
+    q = `What is the broadcast address of the subnet containing host ${host}/${prefix}?`;
+    opts = distract(bc, [()=>net, ()=>toIp(bcNum+block), ()=>toIp(bcNum-1)]);
+    ans = bc;
+    exp = `The subnet is ${net}/${prefix} with block size ${block}, so the last address — the broadcast — is ${bc}. Usable hosts: ${toIp(netNum+1)} to ${toIp(bcNum-1)}.`;
+  } else if(type===2){
+    q = `How many usable host addresses does a /${prefix} subnet provide?`;
+    opts = distract(String(usable), [()=>String(block), ()=>String(block*2-2), ()=>String(Math.max(1,usable/2))]);
+    ans = String(usable);
+    exp = `/${prefix} leaves ${hostBits} host bits: 2^${hostBits} = ${block} addresses, minus the network and broadcast addresses = ${usable} usable hosts.`;
+  } else if(type===3){
+    q = `What is the subnet mask for prefix /${prefix} in dotted-decimal notation?`;
+    opts = distract(mask, [()=>maskOctets.map((o,i)=> i===3? Math.min(255,o+ (o===0?128:16)) : o).join("."), ()=>wild, ()=>maskOctets.slice().reverse().join(".")]);
+    ans = mask;
+    exp = `/${prefix} in binary fills ${prefix} ones. Converting each octet gives ${mask}. (The wildcard mask would be ${wild}.)`;
+  } else if(type===4){
+    q = `An ACL must match subnet ${net}/${prefix} exactly. Which wildcard mask should be used?`;
+    opts = distract(wild, [()=>mask, ()=>maskOctets.map(o=>o===255?0:255-o).reverse().join("."), ()=>"0.0.0.255"]);
+    ans = wild;
+    exp = `Wildcard mask = 255.255.255.255 − subnet mask. ${mask} inverted gives ${wild}, which matches exactly the ${block} addresses of ${net}/${prefix}.`;
+  } else {
+    q = `What is the range of usable host addresses in subnet ${net}/${prefix}?`;
+    const range = `${toIp(netNum+1)} – ${toIp(bcNum-1)}`;
+    opts = distract(range, [()=>`${net} – ${bc}`, ()=>`${toIp(netNum+1)} – ${bc}`, ()=>`${net} – ${toIp(bcNum-1)}`]);
+    ans = range;
+    exp = `Network address ${net} and broadcast ${bc} cannot be assigned. Usable hosts run from the first address after the network to the last before the broadcast: ${range} (${usable} hosts).`;
+  }
+  const aIdx = opts.indexOf(ans);
+  return { t:"subnet", l: prefix>=29?3:(prefix>=26?2:1), q, o:opts, a:aIdx, e:exp, gen:true };
+}
+
+/* =====================================================================
+   FACT & OSPF-COST GENERATORS — answers taken from verified fact
+   tables / computed from the OSPF cost formula, so always accurate.
+   ===================================================================== */
+const PORT_FACTS = [
+  ["FTP (data connection)","20","TCP"],["FTP (control connection)","21","TCP"],["SSH","22","TCP"],
+  ["Telnet","23","TCP"],["SMTP","25","TCP"],["DNS","53","UDP"],["DHCP (server side)","67","UDP"],
+  ["DHCP (client side)","68","UDP"],["TFTP","69","UDP"],["HTTP","80","TCP"],["POP3","110","TCP"],
+  ["NTP","123","UDP"],["IMAP","143","TCP"],["SNMP (polling)","161","UDP"],["SNMP (traps)","162","UDP"],
+  ["HTTPS","443","TCP"],["Syslog","514","UDP"],["RADIUS authentication","1812","UDP"],
+  ["RADIUS accounting","1813","UDP"],["TACACS+","49","TCP"],["RDP","3389","TCP"],
+  ["NETCONF (over SSH)","830","TCP"],["CAPWAP control channel","5246","UDP"],["CAPWAP data channel","5247","UDP"]
+];
+const AD_FACTS = [
+  ["a directly connected route",0],["a static route",1],["an eBGP route",20],
+  ["an internal EIGRP route",90],["an OSPF route",110],["an IS-IS route",115],
+  ["a RIP route",120],["an external EIGRP route",170],["an iBGP route",200]
+];
+function genPortQuestion(){
+  const f = pick(PORT_FACTS);
+  const pool = shuffle(PORT_FACTS.filter(x => x[1] !== f[1])).slice(0, 3).map(x => x[1]);
+  const opts = shuffle([f[1]].concat(pool));
+  return { t:"fund", l:1, q:`Which port number does ${f[0]} use?`, o:opts, a:opts.indexOf(f[1]),
+    e:`${f[0]} uses ${f[2]} port ${f[1]}. Port numbers are pure memorisation marks in the CCNA exam — drill them until they're automatic.`, gen:true };
+}
+function genADQuestion(){
+  const f = pick(AD_FACTS);
+  const pool = shuffle(AD_FACTS.filter(x => x[1] !== f[1])).slice(0, 3).map(x => String(x[1]));
+  const opts = shuffle([String(f[1])].concat(pool));
+  return { t:"route", l:2, q:`What is the administrative distance of ${f[0]}?`, o:opts, a:opts.indexOf(String(f[1])),
+    e:`AD of ${f[0]} = ${f[1]}. Remember the ladder: Connected 0, Static 1, eBGP 20, EIGRP 90, OSPF 110, IS-IS 115, RIP 120, EIGRP external 170, iBGP 200.`, gen:true };
+}
+function genOspfCostQuestion(){
+  const links = [[1.544,"a T1 serial link (1.544 Mbps)"],[10,"a 10 Mbps Ethernet link"],[100,"a 100 Mbps FastEthernet link"],[1000,"a 1 Gbps link"],[10000,"a 10 Gbps link"]];
+  const ref = pick([100, 100, 10000]);
+  const usable = links.filter(l => !(ref === 10000 && l[0] < 10));
+  const link = pick(usable);
+  const cost = Math.max(1, Math.floor(ref / link[0]));
+  const cand = new Set([cost]);
+  [cost*10, cost+9, Math.max(1, Math.floor(cost/10)), cost===1?4:cost-1, 100, 64, 10].forEach(v => { if(v>0) cand.add(v); });
+  const opts = shuffle(Array.from(cand).slice(0, 4).map(String));
+  while(opts.length < 4) opts.push(String(rnd(90)+11));
+  return { t:"route", l: ref===10000?3:2, q:`OSPF uses a reference bandwidth of ${ref} Mbps. What is the cost of ${link[1]}?`, o:opts, a:opts.indexOf(String(cost)),
+    e:`Cost = reference bandwidth ÷ link bandwidth = ${ref} ÷ ${link[0]} = ${cost} (rounded down, minimum 1). With the default 100 Mbps reference, every link of 100 Mbps or faster costs 1 — the reason engineers raise the reference bandwidth.`, gen:true };
+}
+function genFactQuestion(){
+  const r = rnd(3);
+  return r === 0 ? genPortQuestion() : r === 1 ? genADQuestion() : genOspfCostQuestion();
+}
+
+/* =====================================================================
+   APP STATE
+   ===================================================================== */
+const state = {
+  history: [],            // {label, pct, correct, total, secs}
+  topicStats: {},         // topicKey -> {right, total}
+  quiz: null              // active quiz object
+};
+const $ = id => document.getElementById(id);
+const views = { home: $("view-home"), perf: $("view-perf"), quiz: $("view-quiz"), result: $("view-result") };
+function show(name){
+  for(const k in views) views[k].hidden = (k !== name);
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+document.querySelectorAll("[data-nav]").forEach(btn => {
+  btn.addEventListener("click", () => { renderPerf(); show(btn.dataset.nav === "perf" ? "perf" : "home"); });
+});
+
+/* ---------- topic list on dashboard ---------- */
+function buildTopicList(){
+  const wrap = $("topic-list"); wrap.innerHTML = "";
+  Object.keys(TOPICS).forEach(key => {
+    const curated = QUESTIONS.filter(q => q.t === key).length;
+    const cntText = key === "subnet" ? curated + "+ curated · 900+ generated" : curated + "+ Qs";
+    const st = state.topicStats[key];
+    const acc = st && st.total ? Math.round(st.right / st.total * 100) + "% acc." : "";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "topic-btn";
+    b.innerHTML = `<span>${TOPICS[key]}</span><span>${acc ? `<span class="acc">${acc}</span> ` : ""}<span class="cnt">${cntText}</span></span>`;
+    b.addEventListener("click", () => startQuiz("topic-" + key));
+    wrap.appendChild(b);
+  });
+}
+
+/* ---------- quiz construction ---------- */
+function buildQuestions(kind){
+  if(kind === "exam"){
+    return shuffle(QUESTIONS).slice(0, 50);
+  }
+  if(kind.startsWith("exam-")){
+    const lvl = Number(kind.split("-")[1]);
+    return shuffle(QUESTIONS.filter(q => q.l === lvl)).slice(0, 50);
+  }
+  if(kind === "facts"){
+    const out = []; const seen = new Set();
+    while(out.length < 20){
+      const g = genFactQuestion();
+      if(!seen.has(g.q)){ seen.add(g.q); out.push(g); }
+    }
+    return out;
+  }
+  if(kind === "interview"){
+    const scen = shuffle(QUESTIONS.filter(q => q.s));
+    const hard = shuffle(QUESTIONS.filter(q => q.l === 3 && !q.s));
+    return shuffle(scen.concat(hard).slice(0, 25));
+  }
+  if(kind === "subnet"){
+    const out = []; const seen = new Set();
+    while(out.length < 20){
+      const g = genSubnetQuestion();
+      if(!seen.has(g.q + g.o[g.a])){ seen.add(g.q + g.o[g.a]); out.push(g); }
+    }
+    const curated = shuffle(QUESTIONS.filter(q => q.t === "subnet")).slice(0, 4);
+    return shuffle(out.slice(0, 16).concat(curated));
+  }
+  if(kind.startsWith("level-")){
+    const lvl = Number(kind.split("-")[1]);
+    return shuffle(QUESTIONS.filter(q => q.l === lvl)).slice(0, 20);
+  }
+  if(kind.startsWith("topic-")){
+    const key = kind.split("-")[1];
+    if(key === "subnet"){
+      const out = []; for(let i=0;i<9;i++) out.push(genSubnetQuestion());
+      return shuffle(out.concat(shuffle(QUESTIONS.filter(q=>q.t==="subnet")).slice(0,6)));
+    }
+    return shuffle(QUESTIONS.filter(q => q.t === key)).slice(0, 15);
+  }
+  return shuffle(QUESTIONS).slice(0, 20);
+}
+const MODE_LABELS = {
+  exam: "Mock Exam — Mixed, 50 Questions",
+  "exam-1": "Exam 1 — Basic, 50 Questions",
+  "exam-2": "Exam 2 — Medium, 50 Questions",
+  "exam-3": "Exam 3 — Hard, 50 Questions",
+  interview: "Interview Round",
+  subnet: "Subnetting Drill",
+  facts: "Numbers Drill — Ports, AD & OSPF Cost",
+  "level-1": "Practice — Basic",
+  "level-2": "Practice — Medium",
+  "level-3": "Practice — Hard"
+};
+function modeLabel(kind){
+  if(MODE_LABELS[kind]) return MODE_LABELS[kind];
+  if(kind.startsWith("topic-")) return "Topic Practice — " + TOPICS[kind.split("-")[1]];
+  return "Practice";
+}
+
+let timerId = null;
+function startQuiz(kind){
+  const qs = buildQuestions(kind);
+  const isExam = kind === "exam" || kind.startsWith("exam-");
+  state.quiz = {
+    kind, label: modeLabel(kind), isExam,
+    qs: qs.map(q => ({ ...q, o: shuffle(q.o.map((txt,i)=>({txt, orig:i}))) })),
+    // remap answer index after option shuffle
+    idx: 0, answers: [], flagged: [], startTime: Date.now(),
+    timeLeft: isExam ? 60*60 : null, finished: false
+  };
+  state.quiz.qs.forEach(q => { q.a = q.o.findIndex(x => x.orig === q.a); });
+  state.quiz.answers = new Array(qs.length).fill(null);
+  state.quiz.flagged = new Array(qs.length).fill(false);
+  $("qz-mode").textContent = state.quiz.label;
+  $("qz-timer").hidden = !isExam;
+  $("qz-finish").hidden = !isExam;
+  $("qz-palette").hidden = !isExam;
+  if(isExam){
+    clearInterval(timerId);
+    $("qz-timer").textContent = "60:00";
+    $("qz-timer").classList.remove("warn");
+    timerId = setInterval(tickTimer, 1000);
+  }
+  renderQuestion();
+  show("quiz");
+}
+function tickTimer(){
+  const z = state.quiz; if(!z || z.finished) { clearInterval(timerId); return; }
+  z.timeLeft--;
+  const m = Math.max(0, Math.floor(z.timeLeft/60)), s = Math.max(0, z.timeLeft%60);
+  const el = $("qz-timer");
+  el.textContent = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  el.classList.toggle("warn", z.timeLeft <= 300);
+  if(z.timeLeft <= 0){ finishQuiz(true); }
+}
+
+/* ---------- quiz rendering ---------- */
+const LETTERS = ["A","B","C","D"];
+function renderQuestion(){
+  const z = state.quiz; if(!z) return;
+  const i = z.idx, q = z.qs[i];
+  $("qz-count").textContent = `Q ${i+1} / ${z.qs.length}`;
+  const answeredRight = z.qs.reduce((acc, qq, j) => acc + (z.answers[j] === qq.a ? 1 : 0), 0);
+  $("qz-score").textContent = z.isExam ? `Answered ${z.answers.filter(x=>x!==null).length}` : `Score ${answeredRight}`;
+  $("qz-progress").style.width = ((i) / z.qs.length * 100) + "%";
+  const lvlTag = q.l === 1 ? '<span class="tag green">Basic</span>' : q.l === 2 ? '<span class="tag blue">Medium</span>' : '<span class="tag red">Hard</span>';
+  $("qz-meta").innerHTML = `<span class="tag">${TOPICS[q.t]}</span>${lvlTag}${q.s ? '<span class="tag amber">Interview scenario</span>' : ""}${q.gen ? '<span class="tag green">Generated drill</span>' : ""}`;
+  $("qz-text").textContent = q.q;
+  $("qz-cmd").innerHTML = q.c ? `<pre class="cmd"></pre>` : "";
+  if(q.c) $("qz-cmd").querySelector("pre").textContent = q.c;
+  const opts = $("qz-opts"); opts.innerHTML = "";
+  const chosen = z.answers[i];
+  const reveal = !z.isExam && chosen !== null;
+  q.o.forEach((opt, j) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt";
+    if(chosen === j && !reveal) b.classList.add("sel");
+    if(reveal){
+      if(j === q.a) b.classList.add("right");
+      else if(chosen === j) b.classList.add("wrong");
+      b.disabled = true;
+    }
+    b.innerHTML = `<span class="letter">${LETTERS[j]}</span><span></span>`;
+    b.querySelector("span:last-child").textContent = opt.txt;
+    b.addEventListener("click", () => answer(j));
+    opts.appendChild(b);
+  });
+  const exp = $("qz-exp");
+  if(reveal){
+    exp.hidden = false;
+    exp.className = "exp" + (chosen === q.a ? "" : " bad");
+    exp.innerHTML = `<b class="lbl">${chosen === q.a ? "Correct." : "Not quite — the correct answer is " + LETTERS[q.a] + "."}</b><span></span>`;
+    exp.querySelector("span").textContent = q.e;
+  } else { exp.hidden = true; }
+  $("qz-prev").disabled = i === 0;
+  $("qz-next").disabled = i === z.qs.length - 1;
+  $("qz-flag").classList.toggle("on", !!z.flagged[i]);
+  $("qz-flag").setAttribute("aria-pressed", z.flagged[i] ? "true" : "false");
+  $("qz-flag").textContent = z.flagged[i] ? "Flagged for review" : "Flag for review";
+  if(z.isExam) renderPalette();
+}
+function renderPalette(){
+  const z = state.quiz; const pal = $("qz-palette"); pal.innerHTML = "";
+  z.qs.forEach((q, j) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = j + 1;
+    if(z.answers[j] !== null) b.classList.add("answered");
+    if(z.flagged[j]) b.classList.add("flagged");
+    if(j === z.idx) b.classList.add("current");
+    b.setAttribute("aria-label", "Go to question " + (j+1));
+    b.addEventListener("click", () => { z.idx = j; renderQuestion(); });
+    pal.appendChild(b);
+  });
+}
+function answer(j){
+  const z = state.quiz; if(!z || z.finished) return;
+  if(!z.isExam && z.answers[z.idx] !== null) return;
+  z.answers[z.idx] = j;
+  renderQuestion();
+}
+$("qz-prev").addEventListener("click", () => { const z = state.quiz; if(z && z.idx > 0){ z.idx--; renderQuestion(); } });
+$("qz-next").addEventListener("click", () => { const z = state.quiz; if(z && z.idx < z.qs.length - 1){ z.idx++; renderQuestion(); } });
+$("qz-flag").addEventListener("click", () => { const z = state.quiz; if(z){ z.flagged[z.idx] = !z.flagged[z.idx]; renderQuestion(); } });
+$("qz-finish").addEventListener("click", () => finishQuiz(false));
+$("qz-quit").addEventListener("click", () => {
+  clearInterval(timerId);
+  state.quiz = null;
+  renderDashboard();
+  show("home");
+});
+
+/* ---------- finishing & results ---------- */
+function finishQuiz(auto){
+  const z = state.quiz; if(!z || z.finished) return;
+  z.finished = true;
+  clearInterval(timerId);
+  const secs = Math.round((Date.now() - z.startTime) / 1000);
+  let correct = 0;
+  const perTopic = {};
+  z.qs.forEach((q, j) => {
+    const ok = z.answers[j] === q.a;
+    if(ok) correct++;
+    perTopic[q.t] = perTopic[q.t] || { right: 0, total: 0 };
+    perTopic[q.t].total++; if(ok) perTopic[q.t].right++;
+    state.topicStats[q.t] = state.topicStats[q.t] || { right: 0, total: 0 };
+    state.topicStats[q.t].total++; if(ok) state.topicStats[q.t].right++;
+  });
+  const pct = Math.round(correct / z.qs.length * 100);
+  state.history.unshift({ label: z.label + (auto ? " (time up)" : ""), pct, correct, total: z.qs.length, secs });
+  // ring + verdict
+  const C = 339.3;
+  $("ring-arc").style.strokeDashoffset = C - (C * pct / 100);
+  $("ring-arc").style.stroke = pct >= 80 ? "var(--accent)" : pct >= 60 ? "var(--amber)" : "var(--red)";
+  $("res-pct").textContent = pct + "%";
+  const mm = Math.floor(secs/60), ss = secs%60;
+  let verdict, detail;
+  if(z.isExam){
+    verdict = pct >= 80 ? "Pass — exam ready standard" : "Not yet — below the 80% pass mark";
+    detail = `You scored ${correct} of ${z.qs.length} in ${mm}m ${ss}s. The real CCNA is scored 300–1000 with a pass around 825, so treat 80% here as your readiness line.`;
+  } else if(pct >= 80){ verdict = "Strong round — well done"; detail = `You scored ${correct} of ${z.qs.length} in ${mm}m ${ss}s. Keep this topic mix going and raise the difficulty.`; }
+  else if(pct >= 60){ verdict = "Getting there"; detail = `You scored ${correct} of ${z.qs.length} in ${mm}m ${ss}s. Review the explanations below — they target exactly the questions you missed.`; }
+  else { verdict = "Keep building the foundations"; detail = `You scored ${correct} of ${z.qs.length} in ${mm}m ${ss}s. Work through the review below, then retry at Basic level before moving up.`; }
+  $("res-verdict").textContent = verdict;
+  $("res-detail").textContent = detail;
+  $("res-topics").innerHTML = Object.keys(perTopic).sort().map(k => barRow(TOPICS[k], perTopic[k].right, perTopic[k].total)).join("");
+  // review
+  const rev = $("res-review"); rev.innerHTML = "";
+  z.qs.forEach((q, j) => {
+    const chosen = z.answers[j];
+    const ok = chosen === q.a;
+    const div = document.createElement("div"); div.className = "rev";
+    const yourTxt = chosen === null ? "Not answered" : LETTERS[chosen] + ". " + q.o[chosen].txt;
+    div.innerHTML = `<p class="rev-q">Q${j+1}. <span></span></p>
+      ${q.c ? '<pre class="cmd"></pre>' : ""}
+      <p class="rev-line ${ok ? "ok" : "no"}">Your answer: <span></span></p>
+      ${ok ? "" : '<p class="rev-line ok">Correct answer: <span></span></p>'}
+      <p class="rev-exp"></p>`;
+    div.querySelector(".rev-q span").textContent = q.q;
+    if(q.c) div.querySelector("pre").textContent = q.c;
+    div.querySelectorAll(".rev-line span")[0].textContent = yourTxt;
+    if(!ok) div.querySelectorAll(".rev-line span")[1].textContent = LETTERS[q.a] + ". " + q.o[q.a].txt;
+    div.querySelector(".rev-exp").textContent = q.e;
+    rev.appendChild(div);
+  });
+  renderDashboard();
+  show("result");
+}
+function barRow(label, right, total){
+  const p = total ? Math.round(right/total*100) : 0;
+  const cls = p >= 80 ? "" : p >= 50 ? "mid" : "low";
+  return `<div class="brow"><span>${label}</span><div class="bar"><div class="${cls}" style="width:${p}%"></div></div><span class="val">${right}/${total} · ${p}%</span></div>`;
+}
+$("res-again").addEventListener("click", () => { renderDashboard(); show("home"); });
+$("res-perf").addEventListener("click", () => { renderPerf(); show("perf"); });
+
+/* ---------- dashboard + performance ---------- */
+function renderDashboard(){
+  $("st-bank").textContent = QUESTIONS.length + "+";
+  const h = state.history;
+  $("st-attempts").textContent = h.length;
+  $("st-avg").textContent = h.length ? Math.round(h.reduce((a,x)=>a+x.pct,0)/h.length) + "%" : "—";
+  $("st-best").textContent = h.length ? Math.max(...h.map(x=>x.pct)) + "%" : "—";
+  buildTopicList();
+}
+function renderPerf(){
+  // trend chart (SVG line)
+  const el = $("trend-chart");
+  const h = state.history.slice().reverse(); // chronological
+  if(!h.length){
+    el.innerHTML = '<p class="empty">No finished tests yet — your score trend will be plotted here.</p>';
+  } else {
+    const W = 720, H = 240, padL = 44, padR = 16, padT = 16, padB = 34;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const x = i => padL + (h.length === 1 ? iw/2 : iw * i / (h.length - 1));
+    const y = v => padT + ih * (1 - v/100);
+    let grid = "";
+    [0, 25, 50, 75, 100].forEach(v => {
+      grid += `<line x1="${padL}" y1="${y(v)}" x2="${W-padR}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${padL-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace">${v}%</text>`;
+    });
+    const pass = `<line x1="${padL}" y1="${y(80)}" x2="${W-padR}" y2="${y(80)}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    const pts = h.map((t,i) => `${x(i)},${y(t.pct)}`).join(" ");
+    const dots = h.map((t,i) => `<circle cx="${x(i)}" cy="${y(t.pct)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>${t.label}: ${t.pct}%</title></circle><text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace">#${i+1}</text>`).join("");
+    const area = h.length > 1 ? `<polygon points="${padL},${y(0)} ${pts} ${x(h.length-1)},${y(0)}" fill="var(--accent)" opacity="0.12"/>` : "";
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trend chart">${grid}${pass}${area}${h.length>1?`<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`:""}${dots}</svg>`;
+  }
+  // topic accuracy
+  const keys = Object.keys(state.topicStats).filter(k => state.topicStats[k].total > 0);
+  $("perf-empty").style.display = keys.length ? "none" : "";
+  $("perf-topics").innerHTML = keys.sort().map(k => barRow(TOPICS[k], state.topicStats[k].right, state.topicStats[k].total)).join("");
+  // history
+  const hl = $("history-list");
+  $("history-empty").style.display = state.history.length ? "none" : "";
+  hl.innerHTML = state.history.map(t => {
+    const mm = Math.floor(t.secs/60), ss = t.secs%60;
+    return `<div class="brow" style="grid-template-columns:1fr auto auto"><span>${t.label}</span><span class="val">${t.correct}/${t.total} · ${mm}m ${String(ss).padStart(2,"0")}s</span><span class="val" style="color:${t.pct>=80?"var(--accent)":t.pct>=60?"var(--amber)":"var(--red)"};font-weight:700">${t.pct}%</span></div>`;
+  }).join("");
+}
+
+/* ---------- start buttons ---------- */
+document.querySelectorAll("[data-start]").forEach(el => {
+  if(el.dataset.start) el.addEventListener("click", () => startQuiz(el.dataset.start));
+});
+
+renderDashboard();
+</script>
+</body>
+</html>
